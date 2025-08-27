@@ -53,26 +53,15 @@ func getCurrentTimestamp() string {
 	return time.Now().In(loc).Format("2006-01-02 15:04:05.000")
 }
 
-func FailedResponse(ctx *gin.Context, statusCode int, fallback model.Message, err error) model.WebResponse[any] {
+func FailedResponse(ctx *gin.Context, statusCode int, message string, err error) model.WebResponse[any] {
 	if resolvedCode := GetHTTPStatusCode(err); resolvedCode != http.StatusOK {
 		statusCode = resolvedCode
-	}
-
-	var msg model.Message
-	switch {
-	case err == nil:
-		msg = fallback
-	case isMultilangError(err.Error()):
-		msg = ParseMultilangError(err)
-	default:
-		shortErr := extractErrorMessage(err.Error())
-		msg = model.Message{"en": shortErr, "id": shortErr}
 	}
 
 	return model.WebResponse[any]{
 		Status:           "error",
 		StatusCode:       statusCode,
-		Message:          msg,
+		Message:          message,
 		RequestID:        getRequestID(ctx),
 		Timestamp:        getCurrentTimestamp(),
 		Path:             ctx.FullPath(),
@@ -80,7 +69,7 @@ func FailedResponse(ctx *gin.Context, statusCode int, fallback model.Message, er
 	}
 }
 
-func SuccessResponse[T any](ctx *gin.Context, statusCode int, message model.Message, data T) model.WebResponse[T] {
+func SuccessResponse[T any](ctx *gin.Context, statusCode int, message string, data T) model.WebResponse[T] {
 	return model.WebResponse[T]{
 		Status:           "success",
 		StatusCode:       statusCode,
@@ -96,7 +85,7 @@ func SuccessResponse[T any](ctx *gin.Context, statusCode int, message model.Mess
 func SuccessWithPaginationResponse[T any](
 	ctx *gin.Context,
 	statusCode int,
-	message model.Message,
+	message string,
 	data []T,
 	paging model.PageMetadata,
 	documentationURL ...string,

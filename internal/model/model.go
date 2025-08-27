@@ -7,13 +7,11 @@ const (
 	StatusError   Status = "error"
 )
 
-type Message map[string]string
-
 type WebResponse[T any] struct {
 	Status           Status        `json:"status"`
 	StatusCode       int           `json:"statusCode"`
 	Code             string        `json:"code,omitempty"`
-	Message          Message       `json:"message"`
+	Message          string        `json:"message"`
 	Data             T             `json:"data,omitempty"`
 	Paging           *PageMetadata `json:"paging,omitempty"`
 	Errors           string        `json:"errors,omitempty"`

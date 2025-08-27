@@ -15,7 +15,7 @@ type RouteConfig struct {
 }
 
 func (c *RouteConfig) Setup() {
-	// api := c.App.Group("/api/v1")
+	// api := c.App.Group("/api")
 
 	c.RegisterSwaggerRoutes(c.App)
 	c.RegisterCommonRoutes(c.App)
