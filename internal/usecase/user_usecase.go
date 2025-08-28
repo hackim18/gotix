@@ -108,3 +108,45 @@ func (c *UserUseCase) Login(ctx context.Context, request *model.UserLoginRequest
 
 	return converter.UserToTokenResponse(user, accessToken, accessTokenExpiresIn, refreshToken, refreshTokenExpiresIn), nil
 }
+
+func (c *UserUseCase) RefreshToken(ctx context.Context, request *model.RefreshTokenRequest) (*model.UserResponse, error) {
+	claims, err := c.JWT.DecodeRefreshToken(request.RefreshToken)
+	if err != nil {
+		c.Log.Warnf("Failed to decode refresh token : %+v", err)
+		return nil, utils.Error("invalid refresh token", http.StatusUnauthorized, err)
+	}
+
+	userID, ok := claims["sub"].(string)
+	if !ok {
+		c.Log.Warnf("Invalid user_id in token claims")
+		return nil, utils.Error("invalid refresh token", http.StatusUnauthorized, nil)
+	}
+
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	user := new(entity.User)
+	if err := c.UserRepository.FindByCondition(tx, user, "id = ?", userID); err != nil {
+		c.Log.Warnf("Failed to find user by id : %+v", err)
+		return nil, utils.Error(constants.ErrInvalidEmailOrPassword, http.StatusInternalServerError, err)
+	}
+
+	accessToken, accessTokenExpiresIn, err := c.JWT.GenerateAccessToken(user.ID, user.Email, user.Role)
+	if err != nil {
+		c.Log.Warnf("Failed to generate access token : %+v", err)
+		return nil, utils.Error(constants.ErrGenerateAccessToken, http.StatusInternalServerError, err)
+	}
+
+	refreshToken, refreshTokenExpiresIn, err := c.JWT.GenerateRefreshToken(user.ID)
+	if err != nil {
+		c.Log.Warnf("Failed to generate refresh token : %+v", err)
+		return nil, utils.Error(constants.ErrGenerateRefreshToken, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed commit transaction : %+v", err)
+		return nil, utils.Error(constants.ErrCommitTransaction, http.StatusInternalServerError, err)
+	}
+
+	return converter.UserToTokenResponse(user, accessToken, accessTokenExpiresIn, refreshToken, refreshTokenExpiresIn), nil
+}

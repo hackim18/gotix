@@ -3,6 +3,7 @@ package constants
 const (
 	UserRegistered = "user registered successfully"
 	UserLoggedIn   = "user logged in successfully"
+	TokenRefreshed = "token refreshed successfully"
 )
 
 const (

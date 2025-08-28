@@ -31,7 +31,7 @@ func (c *UserController) Register(ctx *gin.Context) {
 
 	if err := ctx.ShouldBindJSON(request); err != nil {
 		c.Log.Warnf("Failed to bind request body : %+v", err)
-		utils.HandleHTTPError(ctx, utils.Error("Invalid request body", http.StatusBadRequest, err))
+		utils.HandleHTTPError(ctx, utils.Error(constants.FailedDataFromBody, http.StatusBadRequest, err))
 		return
 	}
 
@@ -58,7 +58,7 @@ func (c *UserController) Login(ctx *gin.Context) {
 
 	if err := ctx.ShouldBindJSON(request); err != nil {
 		c.Log.Warnf("Failed to bind request body : %+v", err)
-		utils.HandleHTTPError(ctx, utils.Error("Invalid request body", http.StatusBadRequest, err))
+		utils.HandleHTTPError(ctx, utils.Error(constants.FailedDataFromBody, http.StatusBadRequest, err))
 		return
 	}
 
@@ -77,5 +77,32 @@ func (c *UserController) Login(ctx *gin.Context) {
 	}
 
 	res := utils.SuccessResponse(ctx, http.StatusOK, constants.UserLoggedIn, response)
+	ctx.JSON(res.StatusCode, res)
+}
+
+func (c *UserController) RefreshToken(ctx *gin.Context) {
+	request := new(model.RefreshTokenRequest)
+
+	if err := ctx.ShouldBindJSON(request); err != nil {
+		c.Log.Warnf("Failed to bind request body : %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.FailedDataFromBody, http.StatusBadRequest, err))
+		return
+	}
+
+	if err := c.Validate.Struct(request); err != nil {
+		c.Log.Warnf("Validation failed : %+v", err)
+		message := utils.TranslateValidationError(c.Validate, err)
+		utils.HandleHTTPError(ctx, utils.Error(message, http.StatusBadRequest, err))
+		return
+	}
+
+	response, err := c.UserUseCase.RefreshToken(ctx, request)
+	if err != nil {
+		c.Log.Warnf("Failed to refresh token : %+v", err)
+		utils.HandleHTTPError(ctx, err)
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.TokenRefreshed, response)
 	ctx.JSON(res.StatusCode, res)
 }
