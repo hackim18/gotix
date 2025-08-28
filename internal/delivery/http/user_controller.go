@@ -1,0 +1,54 @@
+package http
+
+import (
+	"gotix/internal/constants"
+	"gotix/internal/model"
+	"gotix/internal/usecase"
+	"gotix/internal/utils"
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+	"github.com/go-playground/validator/v10"
+	"github.com/sirupsen/logrus"
+)
+
+type UserController struct {
+	Log         *logrus.Logger
+	UserUseCase *usecase.UserUseCase
+	Validate    *validator.Validate
+}
+
+func NewUserController(userUseCase *usecase.UserUseCase, log *logrus.Logger, validate *validator.Validate) *UserController {
+	return &UserController{
+		Log:         log,
+		UserUseCase: userUseCase,
+		Validate:    validate,
+	}
+}
+
+func (c *UserController) Register(ctx *gin.Context) {
+	request := new(model.UserRegisterRequest)
+
+	if err := ctx.ShouldBindJSON(request); err != nil {
+		c.Log.Warnf("Failed to bind request body : %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error("Invalid request body", http.StatusBadRequest, err))
+		return
+	}
+
+	if err := c.Validate.Struct(request); err != nil {
+		c.Log.Warnf("Validation failed : %+v", err)
+		message := utils.TranslateValidationError(c.Validate, err)
+		utils.HandleHTTPError(ctx, utils.Error(message, http.StatusBadRequest, err))
+		return
+	}
+
+	response, err := c.UserUseCase.Register(ctx, request)
+	if err != nil {
+		c.Log.Warnf("Failed to register user : %+v", err)
+		utils.HandleHTTPError(ctx, err)
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusCreated, constants.UserRegistered, response)
+	ctx.JSON(res.StatusCode, res)
+}

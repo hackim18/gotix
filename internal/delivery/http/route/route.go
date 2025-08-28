@@ -9,14 +9,16 @@ import (
 
 type RouteConfig struct {
 	App               *gin.Engine
-	AuthMiddleware    gin.HandlerFunc
-	SwaggerController *http.SwaggerController
 	Viper             *viper.Viper
+	AuthMiddleware    gin.HandlerFunc
+	UserController    *http.UserController
+	SwaggerController *http.SwaggerController
 }
 
 func (c *RouteConfig) Setup() {
-	// api := c.App.Group("/api")
+	api := c.App.Group("/api/v1")
 
+	c.RegisterUserRoutes(api)
 	c.RegisterSwaggerRoutes(c.App)
 	c.RegisterCommonRoutes(c.App)
 }

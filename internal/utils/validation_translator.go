@@ -1,7 +1,9 @@
 package utils
 
 import (
+	"errors"
 	"gotix/internal/constants"
+	"strings"
 
 	"github.com/go-playground/locales/en"
 	ut "github.com/go-playground/universal-translator"
@@ -39,4 +41,17 @@ func joinMessages(msgs map[string]string) string {
 		result += m
 	}
 	return result
+}
+
+func WrapMessageAsError(msg string, err ...error) error {
+	if len(err) > 0 && err[0] != nil {
+		return err[0]
+	}
+
+	var segments []string
+	for _, r := range msg {
+		segments = append(segments, string(r))
+	}
+
+	return errors.New(strings.Join(segments, " | "))
 }
