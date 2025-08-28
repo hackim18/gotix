@@ -20,14 +20,16 @@ import (
 type UserUseCase struct {
 	DB             *gorm.DB
 	Log            *logrus.Logger
+	JWT            *utils.JWTHelper
 	Validate       *validator.Validate
 	UserRepository *repository.UserRepository
 }
 
-func NewUserUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Validate, userRepository *repository.UserRepository) *UserUseCase {
+func NewUserUsecase(db *gorm.DB, log *logrus.Logger, jwt *utils.JWTHelper, validate *validator.Validate, userRepository *repository.UserRepository) *UserUseCase {
 	return &UserUseCase{
 		DB:             db,
 		Log:            log,
+		JWT:            jwt,
 		Validate:       validate,
 		UserRepository: userRepository,
 	}
@@ -70,4 +72,39 @@ func (c *UserUseCase) Register(ctx context.Context, request *model.UserRegisterR
 	}
 
 	return converter.UserToResponse(user), nil
+}
+
+func (c *UserUseCase) Login(ctx context.Context, request *model.UserLoginRequest) (*model.UserResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	user := new(entity.User)
+	if err := c.UserRepository.FindByCondition(tx, user, "email = ?", request.Email); err != nil {
+		c.Log.Warnf("Failed to find user by id : %+v", err)
+		return nil, utils.Error(constants.ErrInvalidEmailOrPassword, http.StatusInternalServerError, err)
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(request.Password)); err != nil {
+		c.Log.Warnf("Invalid password : %+v", err)
+		return nil, utils.Error(constants.ErrInvalidEmailOrPassword, http.StatusUnauthorized, err)
+	}
+
+	accessToken, accessTokenExpiresIn, err := c.JWT.GenerateAccessToken(user.ID, user.Email, user.Role)
+	if err != nil {
+		c.Log.Warnf("Failed to generate access token : %+v", err)
+		return nil, utils.Error(constants.ErrGenerateAccessToken, http.StatusInternalServerError, err)
+	}
+
+	refreshToken, refreshTokenExpiresIn, err := c.JWT.GenerateRefreshToken(user.ID)
+	if err != nil {
+		c.Log.Warnf("Failed to generate refresh token : %+v", err)
+		return nil, utils.Error(constants.ErrGenerateRefreshToken, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed commit transaction : %+v", err)
+		return nil, utils.Error(constants.ErrCommitTransaction, http.StatusInternalServerError, err)
+	}
+
+	return converter.UserToTokenResponse(user, accessToken, accessTokenExpiresIn, refreshToken, refreshTokenExpiresIn), nil
 }

@@ -2,12 +2,16 @@ package constants
 
 const (
 	UserRegistered = "user registered successfully"
+	UserLoggedIn   = "user logged in successfully"
 )
 
 const (
-	ErrUserAlreadyExists = "user with this email already exists"
-	ErrCheckUser         = "failed to check user"
-	ErrProcessPassword   = "failed to process password"
-	ErrCreateUser        = "failed to create user"
-	ErrCommitTransaction = "failed to commit transaction"
+	ErrUserAlreadyExists      = "user with this email already exists"
+	ErrCheckUser              = "failed to check user"
+	ErrInvalidEmailOrPassword = "invalid email or password"
+	ErrProcessPassword        = "failed to process password"
+	ErrGenerateAccessToken    = "failed to generate access token"
+	ErrGenerateRefreshToken   = "failed to generate refresh token"
+	ErrCreateUser             = "failed to create user"
+	ErrCommitTransaction      = "failed to commit transaction"
 )

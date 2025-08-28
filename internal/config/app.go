@@ -6,6 +6,7 @@ import (
 	"gotix/internal/delivery/http/route"
 	"gotix/internal/repository"
 	"gotix/internal/usecase"
+	"gotix/internal/utils"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
@@ -20,12 +21,13 @@ type BootstrapConfig struct {
 	Log      *logrus.Logger
 	Validate *validator.Validate
 	Viper    *viper.Viper
+	JWT      *utils.JWTHelper
 }
 
 func Bootstrap(config *BootstrapConfig) {
 	userRepository := repository.NewUserRepository(config.Log)
 
-	userUseCase := usecase.NewUserUsecase(config.DB, config.Log, config.Validate, userRepository)
+	userUseCase := usecase.NewUserUsecase(config.DB, config.Log, config.JWT, config.Validate, userRepository)
 
 	userController := http.NewUserController(userUseCase, config.Log, config.Validate)
 

@@ -14,3 +14,15 @@ func UserToResponse(user *entity.User) *model.UserResponse {
 		UpdatedAt: user.UpdatedAt,
 	}
 }
+
+func UserToTokenResponse(user *entity.User, token string, tokenExpiresIn int64, refreshToken string, refreshExpiresIn int64) *model.UserResponse {
+	return &model.UserResponse{
+		ID:               user.ID,
+		AccessToken:      token,
+		ExpiresIn:        tokenExpiresIn,
+		RefreshToken:     refreshToken,
+		RefreshExpiresIn: refreshExpiresIn,
+		CreatedAt:        user.CreatedAt,
+		UpdatedAt:        user.UpdatedAt,
+	}
+}

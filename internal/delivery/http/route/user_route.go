@@ -6,4 +6,5 @@ func (c *RouteConfig) RegisterUserRoutes(rg *gin.RouterGroup) {
 	user := rg.Group("/users")
 
 	user.POST("/register", c.UserController.Register)
+	user.POST("/login", c.UserController.Login)
 }
