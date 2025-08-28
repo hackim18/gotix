@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type MovieRating string
@@ -28,4 +29,11 @@ type Movie struct {
 
 func (Movie) TableName() string {
 	return "movies"
+}
+
+func (m *Movie) BeforeCreate(_ *gorm.DB) (err error) {
+	if m.ID == uuid.Nil {
+		m.ID = uuid.New()
+	}
+	return
 }

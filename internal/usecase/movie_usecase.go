@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"gotix/internal/constants"
+	"gotix/internal/entity"
 	"gotix/internal/model"
 	"gotix/internal/model/converter"
 	"gotix/internal/repository"
@@ -47,4 +48,51 @@ func (c *MovieUseCase) GetAll(ctx *gin.Context, request *model.GetAllMoviesReque
 	}
 
 	return converter.MoviesToMovieResponses(movies), nil
+}
+
+func (c *MovieUseCase) GetByID(ctx *gin.Context, id string) (*model.MovieResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	movie := new(entity.Movie)
+	if err := c.MovieRepository.FindById(tx, movie, id); err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, nil
+		}
+		c.Log.Warnf("Failed to get movie by ID: %+v", err)
+		return nil, utils.Error(constants.ErrGetMovieByID, http.StatusInternalServerError, err)
+	}
+
+	return converter.MovieToMovieResponse(movie), nil
+}
+
+func (c *MovieUseCase) Create(ctx *gin.Context, request *model.CreateMovieRequest) (*model.MovieResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	movie := &entity.Movie{
+		Title:           request.Title,
+		Description:     request.Description,
+		DurationMinutes: request.DurationMinutes,
+		Rating:          request.Rating,
+	}
+
+	if err := c.MovieRepository.FindByCondition(tx, new(entity.Movie), "title = ?", request.Title); err == nil {
+		return nil, nil
+	} else if err != gorm.ErrRecordNotFound {
+		c.Log.Warnf("Failed to check existing movie: %+v", err)
+		return nil, utils.Error(constants.ErrCheckMovie, http.StatusInternalServerError, err)
+	}
+
+	if err := c.MovieRepository.Create(tx, movie); err != nil {
+		c.Log.Warnf("Failed to create movie: %+v", err)
+		return nil, utils.Error(constants.ErrCreateMovie, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return nil, utils.Error(constants.ErrCreateMovie, http.StatusInternalServerError, err)
+	}
+
+	return converter.MovieToMovieResponse(movie), nil
 }

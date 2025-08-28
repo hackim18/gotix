@@ -2,6 +2,8 @@ package http
 
 import (
 	"gotix/internal/constants"
+	"gotix/internal/delivery/http/middleware"
+	"gotix/internal/entity"
 	"gotix/internal/model"
 	"gotix/internal/usecase"
 	"gotix/internal/utils"
@@ -45,5 +47,62 @@ func (c *MovieController) GetAll(ctx *gin.Context) {
 	}
 
 	res := utils.SuccessResponse(ctx, http.StatusOK, constants.MoviesFetched, response)
+	ctx.JSON(res.StatusCode, res)
+}
+
+func (c *MovieController) GetByID(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	response, err := c.MovieUseCase.GetByID(ctx, id)
+	if err != nil {
+		c.Log.Warnf("Failed to get movie by ID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrGetMovieByID, http.StatusInternalServerError, err))
+		return
+	}
+	if response == nil {
+		c.Log.Infof("Movie not found with ID: %s", id)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrMovieNotFound, http.StatusNotFound, nil))
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.MovieFetched, response)
+	ctx.JSON(res.StatusCode, res)
+}
+
+func (c *MovieController) Create(ctx *gin.Context) {
+	auth := middleware.GetUser(ctx)
+	if auth.Role != entity.RoleAdmin {
+		c.Log.Warnf("Unauthorized access by user ID: %s with role: %s", auth.UserID, auth.Role)
+		utils.HandleHTTPError(ctx, utils.Error(constants.Unauthorized, http.StatusUnauthorized, nil))
+		return
+	}
+
+	request := new(model.CreateMovieRequest)
+	if err := ctx.ShouldBindJSON(request); err != nil {
+		c.Log.Warnf("Failed to bind request body: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.FailedDataFromBody, http.StatusBadRequest, err))
+		return
+	}
+
+	if err := c.Validate.Struct(request); err != nil {
+		c.Log.Warnf("Validation failed : %+v", err)
+		message := utils.TranslateValidationError(c.Validate, err)
+		utils.HandleHTTPError(ctx, utils.Error(message, http.StatusBadRequest, err))
+		return
+	}
+
+	response, err := c.MovieUseCase.Create(ctx, request)
+	if err != nil {
+		c.Log.Warnf("Failed to create movie: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrCreateMovie, http.StatusInternalServerError, err))
+		return
+	}
+	if response == nil {
+		c.Log.Warn("Movie creation returned nil response")
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrMovieAlreadyExists, http.StatusConflict, nil))
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusCreated, constants.MovieCreated, response)
 	ctx.JSON(res.StatusCode, res)
 }

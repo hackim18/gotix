@@ -20,3 +20,15 @@ func MoviesToMovieResponses(movies []entity.Movie) []model.MovieResponse {
 	}
 	return responses
 }
+
+func MovieToMovieResponse(movie *entity.Movie) *model.MovieResponse {
+	return &model.MovieResponse{
+		ID:              movie.ID,
+		Title:           movie.Title,
+		Description:     movie.Description,
+		DurationMinutes: movie.DurationMinutes,
+		Rating:          movie.Rating,
+		CreatedAt:       movie.CreatedAt,
+		UpdatedAt:       movie.UpdatedAt,
+	}
+}

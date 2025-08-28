@@ -10,4 +10,5 @@ const (
 	InvalidRequestData       = "Invalid request data"
 	InternalServerError      = "Internal server error"
 	TooManyRequests          = "Too many requests, please try again later"
+	Unauthorized             = "Unauthorized access"
 )

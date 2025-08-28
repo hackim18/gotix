@@ -6,4 +6,6 @@ func (c *RouteConfig) RegisterMoviesRoutes(rg *gin.RouterGroup) {
 	movie := rg.Group("/v1/movies")
 
 	movie.GET("/", c.AuthMiddleware, c.MovieController.GetAll)
+	movie.GET("/:id", c.AuthMiddleware, c.MovieController.GetByID)
+	movie.POST("/", c.AuthMiddleware, c.MovieController.Create)
 }

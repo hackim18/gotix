@@ -21,3 +21,10 @@ type MovieResponse struct {
 	CreatedAt       time.Time          `json:"created_at"`
 	UpdatedAt       time.Time          `json:"updated_at"`
 }
+
+type CreateMovieRequest struct {
+	Title           string             `json:"title" validate:"required,min=1,max=150"`
+	Description     string             `json:"description" validate:"required,min=1"`
+	DurationMinutes int                `json:"duration_minutes" validate:"required,min=1"`
+	Rating          entity.MovieRating `json:"rating" validate:"required,oneof='G' 'PG' 'PG-13' 'R' 'NC-17'"`
+}
