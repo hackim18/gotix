@@ -12,13 +12,15 @@ type RouteConfig struct {
 	Viper             *viper.Viper
 	AuthMiddleware    gin.HandlerFunc
 	UserController    *http.UserController
+	MovieController   *http.MovieController
 	SwaggerController *http.SwaggerController
 }
 
 func (c *RouteConfig) Setup() {
-	api := c.App.Group("/api/v1")
+	api := c.App.Group("/api")
 
 	c.RegisterUserRoutes(api)
+	c.RegisterMoviesRoutes(api)
 	c.RegisterSwaggerRoutes(c.App)
 	c.RegisterCommonRoutes(c.App)
 }
