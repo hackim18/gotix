@@ -22,7 +22,7 @@ type MovieResponse struct {
 	UpdatedAt       time.Time          `json:"updated_at"`
 }
 
-type CreateMovieRequest struct {
+type MovieRequest struct {
 	Title           string             `json:"title" validate:"required,min=1,max=150"`
 	Description     string             `json:"description" validate:"required,min=1"`
 	DurationMinutes int                `json:"duration_minutes" validate:"required,min=1"`

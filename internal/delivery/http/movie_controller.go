@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
+	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 )
 
@@ -73,11 +74,11 @@ func (c *MovieController) Create(ctx *gin.Context) {
 	auth := middleware.GetUser(ctx)
 	if auth.Role != entity.RoleAdmin {
 		c.Log.Warnf("Unauthorized access by user ID: %s with role: %s", auth.UserID, auth.Role)
-		utils.HandleHTTPError(ctx, utils.Error(constants.Unauthorized, http.StatusUnauthorized, nil))
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrUnauthorized, http.StatusUnauthorized, nil))
 		return
 	}
 
-	request := new(model.CreateMovieRequest)
+	request := new(model.MovieRequest)
 	if err := ctx.ShouldBindJSON(request); err != nil {
 		c.Log.Warnf("Failed to bind request body: %+v", err)
 		utils.HandleHTTPError(ctx, utils.Error(constants.FailedDataFromBody, http.StatusBadRequest, err))
@@ -104,5 +105,70 @@ func (c *MovieController) Create(ctx *gin.Context) {
 	}
 
 	res := utils.SuccessResponse(ctx, http.StatusCreated, constants.MovieCreated, response)
+	ctx.JSON(res.StatusCode, res)
+}
+
+func (c *MovieController) Update(ctx *gin.Context) {
+	auth := middleware.GetUser(ctx)
+	if auth.Role != entity.RoleAdmin {
+		c.Log.Warnf("Unauthorized access by user ID: %s with role: %s", auth.UserID, auth.Role)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrUnauthorized, http.StatusUnauthorized, nil))
+		return
+	}
+
+	id := ctx.Param("id")
+	request := new(model.MovieRequest)
+	if err := ctx.ShouldBindJSON(request); err != nil {
+		c.Log.Warnf("Failed to bind request body: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.FailedDataFromBody, http.StatusBadRequest, err))
+		return
+	}
+
+	if err := c.Validate.Struct(request); err != nil {
+		c.Log.Warnf("Validation failed : %+v", err)
+		message := utils.TranslateValidationError(c.Validate, err)
+		utils.HandleHTTPError(ctx, utils.Error(message, http.StatusBadRequest, err))
+		return
+	}
+
+	response, err := c.MovieUseCase.Update(ctx, id, request)
+	if err != nil {
+		c.Log.Warnf("Failed to update movie: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrUpdateMovie, http.StatusInternalServerError, err))
+		return
+	}
+	if response == nil {
+		c.Log.Infof("Movie not found with ID: %s", id)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrMovieNotFound, http.StatusNotFound, nil))
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.MovieUpdated, response)
+	ctx.JSON(res.StatusCode, res)
+}
+
+func (c *MovieController) Delete(ctx *gin.Context) {
+	auth := middleware.GetUser(ctx)
+	if auth.Role != entity.RoleAdmin {
+		c.Log.Warnf("Unauthorized access by user ID: %s with role: %s", auth.UserID, auth.Role)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrUnauthorized, http.StatusUnauthorized, nil))
+		return
+	}
+
+	idStr := ctx.Param("id")
+
+	deletedID, err := c.MovieUseCase.Delete(ctx, idStr)
+	if err != nil {
+		c.Log.Warnf("Failed to delete movie: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrDeleteMovie, http.StatusInternalServerError, err))
+		return
+	}
+	if deletedID == uuid.Nil {
+		c.Log.Infof("Movie not found with ID: %s", idStr)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrMovieNotFound, http.StatusNotFound, nil))
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.MovieDeleted, deletedID)
 	ctx.JSON(res.StatusCode, res)
 }

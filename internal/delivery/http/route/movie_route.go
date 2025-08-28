@@ -8,4 +8,6 @@ func (c *RouteConfig) RegisterMoviesRoutes(rg *gin.RouterGroup) {
 	movie.GET("/", c.AuthMiddleware, c.MovieController.GetAll)
 	movie.GET("/:id", c.AuthMiddleware, c.MovieController.GetByID)
 	movie.POST("/", c.AuthMiddleware, c.MovieController.Create)
+	movie.PUT("/:id", c.AuthMiddleware, c.MovieController.Update)
+	movie.DELETE("/:id", c.AuthMiddleware, c.MovieController.Delete)
 }

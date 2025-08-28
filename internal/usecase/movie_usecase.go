@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
+	"github.com/google/uuid"
 
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
@@ -66,7 +67,7 @@ func (c *MovieUseCase) GetByID(ctx *gin.Context, id string) (*model.MovieRespons
 	return converter.MovieToMovieResponse(movie), nil
 }
 
-func (c *MovieUseCase) Create(ctx *gin.Context, request *model.CreateMovieRequest) (*model.MovieResponse, error) {
+func (c *MovieUseCase) Create(ctx *gin.Context, request *model.MovieRequest) (*model.MovieResponse, error) {
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 
@@ -77,11 +78,13 @@ func (c *MovieUseCase) Create(ctx *gin.Context, request *model.CreateMovieReques
 		Rating:          request.Rating,
 	}
 
-	if err := c.MovieRepository.FindByCondition(tx, new(entity.Movie), "title = ?", request.Title); err == nil {
-		return nil, nil
-	} else if err != gorm.ErrRecordNotFound {
+	total, err := c.MovieRepository.CountByCondition(tx, "title = ?", request.Title)
+	if err != nil {
 		c.Log.Warnf("Failed to check existing movie: %+v", err)
 		return nil, utils.Error(constants.ErrCheckMovie, http.StatusInternalServerError, err)
+	}
+	if total > 0 {
+		return nil, nil
 	}
 
 	if err := c.MovieRepository.Create(tx, movie); err != nil {
@@ -95,4 +98,61 @@ func (c *MovieUseCase) Create(ctx *gin.Context, request *model.CreateMovieReques
 	}
 
 	return converter.MovieToMovieResponse(movie), nil
+}
+
+func (c *MovieUseCase) Update(ctx *gin.Context, id string, request *model.MovieRequest) (*model.MovieResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	movie := new(entity.Movie)
+	if err := c.MovieRepository.FindById(tx, movie, id); err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, nil
+		}
+		c.Log.Warnf("Failed to get movie by ID: %+v", err)
+		return nil, utils.Error(constants.ErrGetMovieByID, http.StatusInternalServerError, err)
+	}
+
+	movie.Title = request.Title
+	movie.Description = request.Description
+	movie.DurationMinutes = request.DurationMinutes
+	movie.Rating = request.Rating
+
+	if err := c.MovieRepository.Update(tx, movie); err != nil {
+		c.Log.Warnf("Failed to update movie: %+v", err)
+		return nil, utils.Error(constants.ErrUpdateMovie, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return nil, utils.Error(constants.ErrUpdateMovie, http.StatusInternalServerError, err)
+	}
+
+	return converter.MovieToMovieResponse(movie), nil
+}
+
+func (c *MovieUseCase) Delete(ctx *gin.Context, id string) (uuid.UUID, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	movie := new(entity.Movie)
+	if err := c.MovieRepository.FindById(tx, movie, id); err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return uuid.Nil, nil
+		}
+		c.Log.Warnf("Failed to get movie by ID: %+v", err)
+		return uuid.Nil, utils.Error(constants.ErrGetMovieByID, http.StatusInternalServerError, err)
+	}
+
+	if err := c.MovieRepository.Delete(tx, movie); err != nil {
+		c.Log.Warnf("Failed to delete movie: %+v", err)
+		return uuid.Nil, utils.Error(constants.ErrDeleteMovie, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return uuid.Nil, utils.Error(constants.ErrDeleteMovie, http.StatusInternalServerError, err)
+	}
+
+	return movie.ID, nil
 }

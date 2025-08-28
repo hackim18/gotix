@@ -4,6 +4,8 @@ const (
 	MoviesFetched = "Movies fetched successfully"
 	MovieFetched  = "Movie fetched successfully"
 	MovieCreated  = "Movie created successfully"
+	MovieUpdated  = "Movie updated successfully"
+	MovieDeleted  = "Movie deleted successfully"
 )
 
 const (
@@ -16,4 +18,5 @@ const (
 	ErrDeleteMovie        = "Failed to delete movie"
 	ErrMovieAlreadyExists = "Movie with this title already exists"
 	ErrCheckMovie         = "Failed to check existing movie"
+	ErrUnauthorized       = "Only admin users are authorized to perform this action"
 )
