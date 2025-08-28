@@ -29,6 +29,17 @@ type UserLoginRequest struct {
 	Password string `json:"password" validate:"required"`
 }
 
+type UserLogin struct {
+	AccessToken           string `json:"access_token"`
+	AccessTokenExpiresIn  int64  `json:"access_token_expires_in"`
+	RefreshToken          string `json:"refresh_token"`
+	RefreshTokenExpiresIn int64  `json:"refresh_token_expires_in"`
+}
+
 type RefreshTokenRequest struct {
 	RefreshToken string `json:"refresh_token" validate:"required"`
+}
+
+type VerifyUserRequest struct {
+	Token string `validate:"required"`
 }

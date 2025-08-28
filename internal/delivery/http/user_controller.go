@@ -2,6 +2,7 @@ package http
 
 import (
 	"gotix/internal/constants"
+	"gotix/internal/delivery/http/middleware"
 	"gotix/internal/model"
 	"gotix/internal/usecase"
 	"gotix/internal/utils"
@@ -99,10 +100,24 @@ func (c *UserController) RefreshToken(ctx *gin.Context) {
 	response, err := c.UserUseCase.RefreshToken(ctx, request)
 	if err != nil {
 		c.Log.Warnf("Failed to refresh token : %+v", err)
-		utils.HandleHTTPError(ctx, err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrRefreshToken, http.StatusInternalServerError, err))
 		return
 	}
 
 	res := utils.SuccessResponse(ctx, http.StatusOK, constants.TokenRefreshed, response)
+	ctx.JSON(res.StatusCode, res)
+}
+
+func (c *UserController) Profile(ctx *gin.Context) {
+	auth := middleware.GetUser(ctx)
+
+	response, err := c.UserUseCase.GetByID(ctx, auth.UserID)
+	if err != nil {
+		c.Log.Warnf("Failed to get user profile : %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrCheckUser, http.StatusInternalServerError, err))
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.UserProfileFetched, response)
 	ctx.JSON(res.StatusCode, res)
 }

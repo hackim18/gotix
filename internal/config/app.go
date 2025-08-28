@@ -31,7 +31,7 @@ func Bootstrap(config *BootstrapConfig) {
 
 	userController := http.NewUserController(userUseCase, config.Log, config.Validate)
 
-	authMiddleware := middleware.NewAuth(config.Viper)
+	authMiddleware := middleware.NewAuth(userUseCase)
 
 	routeConfig := route.RouteConfig{
 		App:            config.App,

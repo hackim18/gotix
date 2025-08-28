@@ -9,8 +9,10 @@ import (
 	"gotix/internal/repository"
 	"gotix/internal/utils"
 	"net/http"
+	"strings"
 
 	"github.com/go-playground/validator/v10"
+	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/sirupsen/logrus"
@@ -106,7 +108,14 @@ func (c *UserUseCase) Login(ctx context.Context, request *model.UserLoginRequest
 		return nil, utils.Error(constants.ErrCommitTransaction, http.StatusInternalServerError, err)
 	}
 
-	return converter.UserToTokenResponse(user, accessToken, accessTokenExpiresIn, refreshToken, refreshTokenExpiresIn), nil
+	login := &model.UserLogin{
+		AccessToken:           accessToken,
+		AccessTokenExpiresIn:  accessTokenExpiresIn,
+		RefreshToken:          refreshToken,
+		RefreshTokenExpiresIn: refreshTokenExpiresIn,
+	}
+
+	return converter.UserToTokenResponse(user, login), nil
 }
 
 func (c *UserUseCase) RefreshToken(ctx context.Context, request *model.RefreshTokenRequest) (*model.UserResponse, error) {
@@ -148,5 +157,69 @@ func (c *UserUseCase) RefreshToken(ctx context.Context, request *model.RefreshTo
 		return nil, utils.Error(constants.ErrCommitTransaction, http.StatusInternalServerError, err)
 	}
 
-	return converter.UserToTokenResponse(user, accessToken, accessTokenExpiresIn, refreshToken, refreshTokenExpiresIn), nil
+	login := &model.UserLogin{
+		AccessToken:           accessToken,
+		AccessTokenExpiresIn:  accessTokenExpiresIn,
+		RefreshToken:          refreshToken,
+		RefreshTokenExpiresIn: refreshTokenExpiresIn,
+	}
+
+	return converter.UserToTokenResponse(user, login), nil
+}
+
+func (u *UserUseCase) Verify(ctx context.Context, request *model.VerifyUserRequest) (*model.Auth, error) {
+	tokenStr := strings.TrimPrefix(request.Token, "Bearer ")
+	claims, err := u.JWT.DecodeAccessToken(tokenStr)
+	if err != nil {
+		u.Log.Warnf("Failed to decode access token : %+v", err)
+		return nil, utils.Error(constants.InvalidToken, http.StatusUnauthorized, err)
+	}
+
+	subStr, ok := claims["sub"].(string)
+	if !ok {
+		u.Log.Warnf("Invalid user_id in token claims")
+		return nil, utils.Error(constants.InvalidToken, http.StatusUnauthorized, nil)
+	}
+
+	userID, err := uuid.Parse(subStr)
+	if err != nil {
+		u.Log.Warnf("Invalid UUID format in token claims")
+		return nil, utils.Error(constants.InvalidToken, http.StatusUnauthorized, err)
+	}
+
+	email, ok := claims["email"].(string)
+	if !ok {
+		u.Log.Warnf("Invalid email in token claims")
+		return nil, utils.Error(constants.InvalidToken, http.StatusUnauthorized, nil)
+	}
+
+	roleStr, ok := claims["role"].(string)
+	if !ok {
+		u.Log.Warnf("Invalid role in token claims")
+		return nil, utils.Error(constants.InvalidToken, http.StatusUnauthorized, nil)
+	}
+
+	return &model.Auth{
+		UserID: userID,
+		Email:  email,
+		Role:   entity.UserRole(roleStr),
+	}, nil
+}
+
+func (c *UserUseCase) GetByID(ctx context.Context, userID uuid.UUID) (*model.UserResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	user := new(entity.User)
+	if err := c.UserRepository.FindById(tx, user, userID); err != nil {
+		c.Log.Warnf("Failed to find user by id : %+v", err)
+		return nil, utils.Error(constants.ErrUserNotFound, http.StatusNotFound, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed commit transaction : %+v", err)
+		return nil, utils.Error(constants.ErrCommitTransaction, http.StatusInternalServerError, err)
+	}
+
+	return converter.UserToResponse(user), nil
 }

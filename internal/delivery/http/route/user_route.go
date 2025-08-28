@@ -8,4 +8,5 @@ func (c *RouteConfig) RegisterUserRoutes(rg *gin.RouterGroup) {
 	user.POST("/register", c.UserController.Register)
 	user.POST("/login", c.UserController.Login)
 	user.POST("/refresh-token", c.UserController.RefreshToken)
+	user.GET("/profile", c.AuthMiddleware, c.UserController.Profile)
 }
