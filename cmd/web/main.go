@@ -10,9 +10,9 @@ func main() {
 	viper := config.NewViper()
 	log := config.NewLogger(viper)
 	db := config.NewDatabase(viper, log)
+	executor := command.NewCommandExecutor(viper, db)
 	validate := config.NewValidator(viper)
 	app := config.NewGin(viper, log)
-	executor := command.NewCommandExecutor(viper, db)
 
 	config.Bootstrap(&config.BootstrapConfig{
 		Viper:    viper,

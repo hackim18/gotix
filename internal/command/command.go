@@ -32,12 +32,8 @@ func (ce *CommandExecutor) Execute(logger *logrus.Logger) bool {
 	run := false
 	for _, arg := range args {
 		switch arg {
-		case "--drop-db":
-			ce.handleDropDB(logger)
 		case "--drop-table":
 			ce.handleDropTable(logger)
-		case "--create-db":
-			ce.handleCreateDB(logger)
 		case "--migrate":
 			ce.handleMigrate(logger)
 		case "--seed":
@@ -62,32 +58,6 @@ func (ce *CommandExecutor) handleSeed(logger *logrus.Logger) {
 		logger.Fatalf("❌ Seeder failed: %v", err)
 	}
 	logger.Println("✅ Seeder completed")
-}
-
-func (ce *CommandExecutor) handleCreateDB(logger *logrus.Logger) {
-	dbName := ce.Viper.GetString("DB_NAME")
-	if dbName == "" {
-		logger.Fatal("❌ DB_NAME is not set in env")
-	}
-
-	sql := fmt.Sprintf("CREATE DATABASE IF NOT EXISTS `%s`", dbName)
-	if err := ce.DB.Exec(sql).Error; err != nil {
-		logger.Fatalf("❌ Failed to create database: %v", err)
-	}
-	logger.Printf("✅ Database '%s' created\n", dbName)
-}
-
-func (ce *CommandExecutor) handleDropDB(logger *logrus.Logger) {
-	dbName := ce.Viper.GetString("DB_NAME")
-	if dbName == "" {
-		logger.Fatal("❌ DB_NAME is not set in env")
-	}
-
-	sql := fmt.Sprintf("DROP DATABASE IF EXISTS `%s`", dbName)
-	if err := ce.DB.Exec(sql).Error; err != nil {
-		logger.Fatalf("❌ Failed to drop database: %v", err)
-	}
-	logger.Printf("✅ Database '%s' dropped\n", dbName)
 }
 
 func (ce *CommandExecutor) handleDropTable(logger *logrus.Logger) {
