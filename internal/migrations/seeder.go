@@ -2,6 +2,7 @@ package migrations
 
 import (
 	"encoding/json"
+	"gotix/internal/entity"
 	"os"
 
 	"github.com/sirupsen/logrus"
@@ -10,6 +11,8 @@ import (
 
 func Seeder(db *gorm.DB, logger *logrus.Logger) error {
 	logger.Info("Seeding database...")
+
+	seedFromJSON("internal/migrations/json/movies.json", &[]entity.Movie{}, db, logger)
 
 	return nil
 }
