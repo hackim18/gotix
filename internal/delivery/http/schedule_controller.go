@@ -73,3 +73,27 @@ func (c *ScheduleController) GetSchedules(ctx *gin.Context) {
 	res := utils.SuccessWithPaginationResponse(ctx, http.StatusOK, constants.SchedulesFetched, response, pagination)
 	ctx.JSON(res.StatusCode, res)
 }
+
+func (c *ScheduleController) GetScheduleByID(ctx *gin.Context) {
+	scheduleID, err := uuid.Parse(ctx.Param("id"))
+	if err != nil {
+		c.Log.Warnf("Invalid schedule ID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidID, http.StatusBadRequest, err))
+		return
+	}
+
+	schedule, err := c.ScheduleUseCase.GetScheduleByID(ctx, scheduleID)
+	if err != nil {
+		c.Log.Warnf("Failed to get schedule by ID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrGetScheduleByID, http.StatusInternalServerError, err))
+		return
+	}
+	if schedule == nil {
+		c.Log.Infof("Schedule not found with ID: %s", scheduleID)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrScheduleNotFound, http.StatusNotFound, nil))
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.ScheduleFetched, schedule)
+	ctx.JSON(res.StatusCode, res)
+}

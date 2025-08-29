@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"gotix/internal/constants"
+	"gotix/internal/entity"
 	"gotix/internal/model"
 	"gotix/internal/model/converter"
 	"gotix/internal/repository"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
+	"github.com/google/uuid"
 
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
@@ -45,4 +47,20 @@ func (c *ScheduleUseCase) FindSchedules(ctx *gin.Context, request *model.GetSche
 	}
 
 	return converter.SchedulesToScheduleResponses(schedules), total, nil
+}
+
+func (c *ScheduleUseCase) GetScheduleByID(ctx *gin.Context, id uuid.UUID) (*model.ScheduleResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	movie := new(entity.Schedule)
+	if err := c.ScheduleRepository.FindById(tx, movie, id); err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, nil
+		}
+		c.Log.Warnf("Failed to get schedule by ID: %+v", err)
+		return nil, utils.Error(constants.ErrGetScheduleByID, http.StatusInternalServerError, err)
+	}
+
+	return converter.ScheduleToScheduleResponse(movie), nil
 }
