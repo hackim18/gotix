@@ -75,3 +75,14 @@ func (r *ScheduleRepository) UpdateCapacity(tx *gorm.DB, id uuid.UUID, capacity 
 
 	return nil
 }
+
+func (r *ScheduleRepository) IncreaseOrDecreaseCapacity(tx *gorm.DB, id uuid.UUID, delta int) error {
+	if err := tx.Model(&entity.Schedule{}).
+		Where("id = ?", id).
+		Update("capacity", gorm.Expr("capacity + ?", delta)).Error; err != nil {
+		r.Log.Warnf("Failed to update schedule capacity: %+v", err)
+		return err
+	}
+
+	return nil
+}

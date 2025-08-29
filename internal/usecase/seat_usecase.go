@@ -84,13 +84,13 @@ func (c *SeatUseCase) GenerateSeats(ctx *gin.Context, scheduleID string, request
 	err = c.SeatRepository.CreateSeats(tx, entitySeats)
 	if err != nil {
 		c.Log.Warnf("Failed to create seats: %+v", err)
-		return nil, utils.Error("Failed to create seats", http.StatusInternalServerError, err)
+		return nil, utils.Error(constants.ErrCreateSeats, http.StatusInternalServerError, err)
 	}
 
 	err = c.ScheduleRepository.UpdateCapacity(tx, uuid.MustParse(scheduleID), len(entitySeats))
 	if err != nil {
 		c.Log.Warnf("Failed to update schedule capacity: %+v", err)
-		return nil, utils.Error("Failed to update schedule capacity", http.StatusInternalServerError, err)
+		return nil, utils.Error(constants.ErrUpdateSchedule, http.StatusInternalServerError, err)
 	}
 
 	seats, err = c.SeatRepository.GetSeatsByScheduleID(tx, scheduleID)
@@ -101,8 +101,30 @@ func (c *SeatUseCase) GenerateSeats(ctx *gin.Context, scheduleID string, request
 
 	if err := tx.Commit().Error; err != nil {
 		c.Log.Warnf("Failed to commit transaction: %+v", err)
-		return nil, utils.Error("Failed to commit transaction", http.StatusInternalServerError, err)
+		return nil, utils.Error(constants.ErrCommitTransaction, http.StatusInternalServerError, err)
 	}
 
 	return converter.SeatsToSeatResponses(seats), nil
+}
+
+func (c *SeatUseCase) DeleteSeatsByScheduleID(ctx *gin.Context, scheduleID string) error {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	if err := c.SeatRepository.DeleteByScheduleID(tx, scheduleID); err != nil {
+		c.Log.Warnf("Failed to delete seats by schedule id: %+v", err)
+		return utils.Error(constants.ErrDeleteSeats, http.StatusInternalServerError, err)
+	}
+
+	if err := c.ScheduleRepository.UpdateCapacity(tx, uuid.MustParse(scheduleID), 0); err != nil {
+		c.Log.Warnf("Failed to update schedule capacity: %+v", err)
+		return utils.Error(constants.ErrUpdateSchedule, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return utils.Error(constants.ErrCommitTransaction, http.StatusInternalServerError, err)
+	}
+
+	return nil
 }

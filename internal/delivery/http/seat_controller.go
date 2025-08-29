@@ -65,3 +65,16 @@ func (c *SeatController) GenerateSeats(ctx *gin.Context) {
 	res := utils.SuccessResponse(ctx, http.StatusCreated, constants.SeatsGenerated, response)
 	ctx.JSON(res.StatusCode, res)
 }
+
+func (c *SeatController) DeleteSeatsByScheduleID(ctx *gin.Context) {
+	id := ctx.Param("id")
+	err := c.SeatUseCase.DeleteSeatsByScheduleID(ctx, id)
+	if err != nil {
+		c.Log.Warnf("Failed to delete seats by schedule id: %+v", err)
+		utils.HandleHTTPError(ctx, err)
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.SeatsDeleted, gin.H{"schedule_id": id})
+	ctx.JSON(res.StatusCode, res)
+}
