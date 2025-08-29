@@ -22,7 +22,7 @@ func NewJWT(v *viper.Viper) *JWTHelper {
 }
 
 func (j *JWTHelper) GenerateAccessToken(id uuid.UUID, email string, role entity.UserRole) (string, int64, error) {
-	exp := time.Now().Add(15 * time.Minute).Unix()
+	exp := time.Now().Add(60 * 24 * time.Minute).Unix()
 	claims := jwt.MapClaims{
 		"sub":   id.String(),
 		"email": email,
@@ -41,7 +41,7 @@ func (j *JWTHelper) GenerateAccessToken(id uuid.UUID, email string, role entity.
 }
 
 func (j *JWTHelper) GenerateRefreshToken(id uuid.UUID) (string, int64, error) {
-	exp := time.Now().Add(7 * 24 * time.Hour).Unix()
+	exp := time.Now().Add(60 * 24 * 7 * time.Hour).Unix()
 	claims := jwt.MapClaims{
 		"sub": id.String(),
 		"exp": exp,
