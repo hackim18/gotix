@@ -26,7 +26,7 @@ type ScheduleResponse struct {
 	UpdatedAt  time.Time             `json:"updated_at"`
 }
 
-type CreateScheduleRequest struct {
+type ScheduleRequest struct {
 	MovieID    uuid.UUID `json:"movie_id" validate:"required"`
 	StudioName string    `json:"studio_name" validate:"required"`
 	ShowTime   time.Time `json:"show_time" validate:"required"`

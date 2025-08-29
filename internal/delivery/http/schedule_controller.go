@@ -99,7 +99,7 @@ func (c *ScheduleController) GetScheduleByID(ctx *gin.Context) {
 }
 
 func (c *ScheduleController) CreateSchedule(ctx *gin.Context) {
-	request := new(model.CreateScheduleRequest)
+	request := new(model.ScheduleRequest)
 	if err := ctx.ShouldBindJSON(request); err != nil {
 		c.Log.Warnf("Failed to bind request body: %+v", err)
 		utils.HandleHTTPError(ctx, utils.Error(constants.FailedDataFromBody, http.StatusBadRequest, err))
@@ -121,5 +121,43 @@ func (c *ScheduleController) CreateSchedule(ctx *gin.Context) {
 	}
 
 	res := utils.SuccessResponse(ctx, http.StatusCreated, constants.ScheduleCreated, response)
+	ctx.JSON(res.StatusCode, res)
+}
+
+func (c *ScheduleController) UpdateSchedule(ctx *gin.Context) {
+	id := ctx.Param("id")
+	uuidID, err := uuid.Parse(id)
+	if err != nil {
+		c.Log.Warnf("Invalid UUID format for movie ID: %s", id)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrMovieNotFound, http.StatusBadRequest, err))
+		return
+	}
+	request := new(model.ScheduleRequest)
+	if err := ctx.ShouldBindJSON(request); err != nil {
+		c.Log.Warnf("Failed to bind request body: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.FailedDataFromBody, http.StatusBadRequest, err))
+		return
+	}
+
+	if err := c.Validate.Struct(request); err != nil {
+		c.Log.Warnf("Validation failed : %+v", err)
+		message := utils.TranslateValidationError(c.Validate, err)
+		utils.HandleHTTPError(ctx, utils.Error(message, http.StatusBadRequest, err))
+		return
+	}
+
+	response, err := c.ScheduleUseCase.UpdateSchedule(ctx, uuidID, request)
+	if err != nil {
+		c.Log.Warnf("Failed to update schedule: %+v", err)
+		utils.HandleHTTPError(ctx, err)
+		return
+	}
+	if response == nil {
+		c.Log.Infof("Schedule not found with ID: %s", id)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrScheduleNotFound, http.StatusNotFound, nil))
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.ScheduleUpdated, response)
 	ctx.JSON(res.StatusCode, res)
 }

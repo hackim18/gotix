@@ -67,7 +67,7 @@ func (c *ScheduleUseCase) GetScheduleByID(ctx *gin.Context, id uuid.UUID) (*mode
 	return converter.ScheduleToScheduleResponse(movie), nil
 }
 
-func (c *ScheduleUseCase) CreateSchedule(ctx *gin.Context, request *model.CreateScheduleRequest) (*model.ScheduleResponse, error) {
+func (c *ScheduleUseCase) CreateSchedule(ctx *gin.Context, request *model.ScheduleRequest) (*model.ScheduleResponse, error) {
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 
@@ -108,6 +108,58 @@ func (c *ScheduleUseCase) CreateSchedule(ctx *gin.Context, request *model.Create
 	if err := tx.Commit().Error; err != nil {
 		c.Log.Warnf("Failed to commit transaction: %+v", err)
 		return nil, utils.Error(constants.ErrCreateSchedule, http.StatusInternalServerError, err)
+	}
+
+	return converter.ScheduleToScheduleResponse(schedule), nil
+}
+
+func (c *ScheduleUseCase) UpdateSchedule(ctx *gin.Context, id uuid.UUID, request *model.ScheduleRequest) (*model.ScheduleResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	schedule := new(entity.Schedule)
+	if err := c.ScheduleRepository.FindById(tx, schedule, id); err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, utils.Error(constants.ErrScheduleNotFound, http.StatusNotFound, nil)
+		}
+		c.Log.Warnf("Failed to get schedule by ID: %+v", err)
+		return nil, utils.Error(constants.ErrGetScheduleByID, http.StatusInternalServerError, err)
+	}
+
+	movie, err := c.MovieUseCase.GetByID(ctx, request.MovieID.String())
+	if err != nil {
+		c.Log.Warnf("Failed to get movie by ID: %+v", err)
+		return nil, utils.Error(constants.ErrGetMovies, http.StatusInternalServerError, err)
+	}
+	if movie == nil {
+		c.Log.Infof("Movie with ID %s not found", request.MovieID)
+		return nil, utils.Error(constants.ErrNoMoviesFound, http.StatusNotFound, nil)
+	}
+
+	schedule.MovieID = request.MovieID
+	schedule.StudioName = request.StudioName
+	schedule.ShowTime = request.ShowTime
+	schedule.Capacity = request.Capacity
+	schedule.Price = request.Price
+
+	total, err := c.ScheduleRepository.CountByCondition(tx, "show_time = ? AND studio_name = ? AND id <> ?", request.ShowTime, request.StudioName, id)
+	if err != nil {
+		c.Log.Warnf("Failed to count schedule by condition: %+v", err)
+		return nil, utils.Error(constants.ErrUpdateSchedule, http.StatusInternalServerError, err)
+	}
+	if total > 0 {
+		c.Log.Infof("Schedule already exists for show_time %s and studio_name %s", request.ShowTime, request.StudioName)
+		return nil, utils.Error(constants.ErrScheduleConflict, http.StatusConflict, nil)
+	}
+
+	if err := c.ScheduleRepository.Update(tx, schedule); err != nil {
+		c.Log.Warnf("Failed to update schedule: %+v", err)
+		return nil, utils.Error(constants.ErrUpdateSchedule, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return nil, utils.Error(constants.ErrUpdateSchedule, http.StatusInternalServerError, err)
 	}
 
 	return converter.ScheduleToScheduleResponse(schedule), nil

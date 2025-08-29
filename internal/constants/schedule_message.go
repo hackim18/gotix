@@ -4,6 +4,7 @@ const (
 	SchedulesFetched = "Schedules fetched successfully"
 	ScheduleFetched  = "Schedule fetched successfully"
 	ScheduleCreated  = "Schedule created successfully"
+	ScheduleUpdated  = "Schedule updated successfully"
 )
 
 const (
