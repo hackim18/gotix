@@ -100,12 +100,7 @@ func (c *MovieController) Create(ctx *gin.Context) {
 	response, err := c.MovieUseCase.Create(ctx, request)
 	if err != nil {
 		c.Log.Warnf("Failed to create movie: %+v", err)
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrCreateMovie, http.StatusInternalServerError, err))
-		return
-	}
-	if response == nil {
-		c.Log.Warn("Movie creation returned nil response")
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrMovieAlreadyExists, http.StatusConflict, nil))
+		utils.HandleHTTPError(ctx, err)
 		return
 	}
 

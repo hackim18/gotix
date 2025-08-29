@@ -82,7 +82,8 @@ func (c *MovieUseCase) Create(ctx *gin.Context, request *model.MovieRequest) (*m
 		return nil, utils.Error(constants.ErrCheckMovie, http.StatusInternalServerError, err)
 	}
 	if total > 0 {
-		return nil, nil
+		c.Log.Infof("Movie with title %s already exists", request.Title)
+		return nil, utils.Error(constants.ErrMovieAlreadyExists, http.StatusConflict, nil)
 	}
 
 	if err := c.MovieRepository.Create(tx, movie); err != nil {
