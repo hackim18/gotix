@@ -1,8 +1,9 @@
 package constants
 
 const (
-	SeatsFetched = "Seats fetched successfully"
-	SeatsCreated = "Seats created successfully"
+	SeatsFetched   = "Seats fetched successfully"
+	SeatsCreated   = "Seats created successfully"
+	SeatsGenerated = "Seats generated successfully"
 )
 
 const (

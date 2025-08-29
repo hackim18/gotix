@@ -2,6 +2,7 @@ package http
 
 import (
 	"gotix/internal/constants"
+	"gotix/internal/model"
 	"gotix/internal/usecase"
 	"gotix/internal/utils"
 	"net/http"
@@ -35,5 +36,32 @@ func (c *SeatController) GetSeatsByScheduleID(ctx *gin.Context) {
 	}
 
 	res := utils.SuccessResponse(ctx, http.StatusOK, constants.SeatsFetched, seats)
+	ctx.JSON(res.StatusCode, res)
+}
+
+func (c *SeatController) GenerateSeats(ctx *gin.Context) {
+	id := ctx.Param("id")
+	request := new(model.GenerateSeatsRequest)
+	if err := ctx.ShouldBindJSON(request); err != nil {
+		c.Log.Warnf("Failed to bind request body: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.FailedDataFromBody, http.StatusBadRequest, err))
+		return
+	}
+
+	if err := c.Validate.Struct(request); err != nil {
+		c.Log.Warnf("Validation error: %+v", err)
+		message := utils.TranslateValidationError(c.Validate, err)
+		utils.HandleHTTPError(ctx, utils.Error(message, http.StatusBadRequest, err))
+		return
+	}
+
+	response, err := c.SeatUseCase.GenerateSeats(ctx, id, request)
+	if err != nil {
+		c.Log.Warnf("Failed to generate seats: %+v", err)
+		utils.HandleHTTPError(ctx, err)
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusCreated, constants.SeatsGenerated, response)
 	ctx.JSON(res.StatusCode, res)
 }

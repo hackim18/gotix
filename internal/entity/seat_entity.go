@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type Seat struct {
@@ -19,4 +20,11 @@ type Seat struct {
 
 func (Seat) TableName() string {
 	return "seats"
+}
+
+func (m *Seat) BeforeCreate(_ *gorm.DB) (err error) {
+	if m.ID == uuid.Nil {
+		m.ID = uuid.New()
+	}
+	return
 }

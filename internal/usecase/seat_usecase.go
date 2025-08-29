@@ -1,6 +1,7 @@
 package usecase
 
 import (
+	"fmt"
 	"gotix/internal/constants"
 	"gotix/internal/model"
 	"gotix/internal/model/converter"
@@ -42,6 +43,56 @@ func (c *SeatUseCase) GetSeatsByScheduleID(ctx *gin.Context, scheduleID string) 
 	}
 	if len(seats) == 0 {
 		return nil, utils.Error(constants.ErrNoSeatsFound, http.StatusNotFound, nil)
+	}
+
+	return converter.SeatsToSeatResponses(seats), nil
+}
+
+func (c *SeatUseCase) GenerateSeats(ctx *gin.Context, scheduleID string, request *model.GenerateSeatsRequest) ([]model.SeatResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	seats, err := c.SeatRepository.GetSeatsByScheduleID(tx, scheduleID)
+	if err != nil {
+		c.Log.Warnf("Failed to get seats by schedule id: %+v", err)
+		return nil, utils.Error(constants.ErrGetSeats, http.StatusInternalServerError, err)
+	}
+	if len(seats) > 0 {
+		return nil, utils.Error("Seats already generated for this schedule", http.StatusBadRequest, nil)
+	}
+
+	var newSeats []model.Seat
+	for row := range request.Rows {
+		rowLetter := string(rune('A' + row))
+		for col := 1; col <= request.Columns; col++ {
+			seatNumber := fmt.Sprintf("%s%02d", rowLetter, col)
+
+			newSeat := model.Seat{
+				ScheduleID: scheduleID,
+				SeatNumber: seatNumber,
+				IsBooked:   false,
+			}
+			newSeats = append(newSeats, newSeat)
+		}
+	}
+
+	entitySeats := converter.ModelSeatsToEntitySeats(newSeats)
+
+	err = c.SeatRepository.CreateSeats(tx, entitySeats)
+	if err != nil {
+		c.Log.Warnf("Failed to create seats: %+v", err)
+		return nil, utils.Error("Failed to create seats", http.StatusInternalServerError, err)
+	}
+
+	seats, err = c.SeatRepository.GetSeatsByScheduleID(tx, scheduleID)
+	if err != nil {
+		c.Log.Warnf("Failed to get seats by schedule id: %+v", err)
+		return nil, utils.Error(constants.ErrGetSeats, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return nil, utils.Error("Failed to commit transaction", http.StatusInternalServerError, err)
 	}
 
 	return converter.SeatsToSeatResponses(seats), nil

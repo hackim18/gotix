@@ -8,4 +8,5 @@ func (c *RouteConfig) RegisterSeatsRoutes(rg *gin.RouterGroup) {
 	seat := rg.Group("/v1")
 
 	seat.GET("/schedules/:id/seats", c.SeatController.GetSeatsByScheduleID)
+	seat.POST("/schedules/:id/seats", c.AuthMiddleware, c.AdminMiddleware, c.SeatController.GenerateSeats)
 }

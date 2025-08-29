@@ -32,3 +32,17 @@ func (r *SeatRepository) GetSeatsByScheduleID(tx *gorm.DB, scheduleID string) ([
 
 	return seats, nil
 }
+
+func (r *SeatRepository) CreateSeats(tx *gorm.DB, seats []*entity.Seat) error {
+	if err := tx.Create(&seats).Error; err != nil {
+		r.Log.Warnf("Failed to create seats: %+v", err)
+		return err
+	}
+
+	createdSeats := make([]entity.Seat, len(seats))
+	for i, seat := range seats {
+		createdSeats[i] = *seat
+	}
+
+	return nil
+}
