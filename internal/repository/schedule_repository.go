@@ -20,8 +20,10 @@ func NewScheduleRepository(log *logrus.Logger) *ScheduleRepository {
 	}
 }
 
-func (r *ScheduleRepository) FindSchedules(tx *gorm.DB, request *model.GetSchedulesRequest) (*[]entity.Schedule, error) {
+func (r *ScheduleRepository) FindSchedules(tx *gorm.DB, request *model.GetSchedulesRequest) (*[]entity.Schedule, int64, error) {
 	var schedules []entity.Schedule
+	var total int64
+
 	query := tx.Model(&entity.Schedule{})
 
 	if request.Page <= 0 {
@@ -40,20 +42,25 @@ func (r *ScheduleRepository) FindSchedules(tx *gorm.DB, request *model.GetSchedu
 		query = query.Where("show_time BETWEEN ? AND ?", start, end)
 	}
 
-	err := query.
-		Limit(request.Size).
-		Offset((request.Page - 1) * request.Size).
-		Order("show_time asc").
-		Find(&schedules).Error
+	if err := query.Count(&total).Error; err != nil {
+		r.Log.Warnf("Failed to count schedules: %+v", err)
+		return nil, 0, err
+	}
 
-	if err != nil {
+	offset := (request.Page - 1) * request.Size
+
+	if err := query.
+		Limit(request.Size).
+		Offset(offset).
+		Order("show_time asc").
+		Find(&schedules).Error; err != nil {
 		r.Log.Warnf("Failed to find schedules with pagination: %+v", err)
-		return nil, err
+		return nil, 0, err
 	}
 
 	if len(schedules) == 0 {
-		return &[]entity.Schedule{}, nil
+		return &[]entity.Schedule{}, total, nil
 	}
 
-	return &schedules, nil
+	return &schedules, total, nil
 }

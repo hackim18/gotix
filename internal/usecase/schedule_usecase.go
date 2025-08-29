@@ -31,18 +31,18 @@ func NewScheduleUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Val
 	}
 }
 
-func (c *ScheduleUseCase) FindSchedules(ctx *gin.Context, request *model.GetSchedulesRequest) ([]model.ScheduleResponse, error) {
+func (c *ScheduleUseCase) FindSchedules(ctx *gin.Context, request *model.GetSchedulesRequest) ([]model.ScheduleResponse, int64, error) {
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 
-	schedules, err := c.ScheduleRepository.FindSchedules(tx, request)
+	schedules, total, err := c.ScheduleRepository.FindSchedules(tx, request)
 	if err != nil {
 		c.Log.Warnf("Failed to get schedules: %+v", err)
-		return nil, utils.Error(constants.ErrGetSchedules, http.StatusInternalServerError, err)
+		return nil, 0, utils.Error(constants.ErrGetSchedules, http.StatusInternalServerError, err)
 	}
 	if len(*schedules) == 0 {
-		return nil, nil
+		return nil, 0, nil
 	}
 
-	return converter.SchedulesToScheduleResponses(*schedules), nil
+	return converter.SchedulesToScheduleResponses(*schedules), total, nil
 }

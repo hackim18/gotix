@@ -5,6 +5,7 @@ import (
 	"gotix/internal/model"
 	"gotix/internal/usecase"
 	"gotix/internal/utils"
+	"math"
 	"net/http"
 	"strconv"
 
@@ -29,8 +30,8 @@ func NewScheduleController(scheduleUseCase *usecase.ScheduleUseCase, log *logrus
 }
 
 func (c *ScheduleController) GetSchedules(ctx *gin.Context) {
-	page, _ := strconv.Atoi(ctx.Query("page"))
-	size, _ := strconv.Atoi(ctx.Query("size"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+	size, _ := strconv.Atoi(ctx.DefaultQuery("size", "10"))
 	movieID, _ := uuid.Parse(ctx.Query("movie_id"))
 
 	request := &model.GetSchedulesRequest{
@@ -47,7 +48,7 @@ func (c *ScheduleController) GetSchedules(ctx *gin.Context) {
 		return
 	}
 
-	response, err := c.ScheduleUseCase.FindSchedules(ctx, request)
+	response, total, err := c.ScheduleUseCase.FindSchedules(ctx, request)
 	if err != nil {
 		c.Log.Warnf("Failed to get schedules: %+v", err)
 		utils.HandleHTTPError(ctx, utils.Error(constants.ErrGetSchedules, http.StatusInternalServerError, err))
@@ -59,6 +60,16 @@ func (c *ScheduleController) GetSchedules(ctx *gin.Context) {
 		return
 	}
 
-	res := utils.SuccessResponse(ctx, http.StatusOK, constants.SchedulesFetched, response)
+	totalPages := int(math.Ceil(float64(total) / float64(size)))
+	pagination := model.PageMetadata{
+		CurrentPage: page,
+		PageSize:    size,
+		TotalPage:   int64(totalPages),
+		TotalItem:   total,
+		HasNext:     page < totalPages,
+		HasPrevious: page > 1,
+	}
+
+	res := utils.SuccessWithPaginationResponse(ctx, http.StatusOK, constants.SchedulesFetched, response, pagination)
 	ctx.JSON(res.StatusCode, res)
 }
