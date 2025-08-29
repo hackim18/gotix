@@ -160,6 +160,6 @@ func (c *MovieController) Delete(ctx *gin.Context) {
 		return
 	}
 
-	res := utils.SuccessResponse(ctx, http.StatusOK, constants.MovieDeleted, deletedID)
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.MovieDeleted, gin.H{"movie_id": deletedID})
 	ctx.JSON(res.StatusCode, res)
 }
