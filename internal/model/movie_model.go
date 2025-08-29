@@ -8,8 +8,8 @@ import (
 )
 
 type GetAllMoviesRequest struct {
-	Page string `json:"page" validate:"omitempty,numeric,min=1"`
-	Size string `json:"size" validate:"omitempty,numeric,min=1,max=100"`
+	Page int `json:"page" validate:"omitempty,numeric,min=1"`
+	Size int `json:"size" validate:"omitempty,numeric,min=1,max=100"`
 }
 
 type MovieResponse struct {

@@ -20,16 +20,14 @@ import (
 type MovieUseCase struct {
 	DB              *gorm.DB
 	Log             *logrus.Logger
-	JWT             *utils.JWTHelper
 	Validate        *validator.Validate
 	MovieRepository *repository.MovieRepository
 }
 
-func NewMovieUsecase(db *gorm.DB, log *logrus.Logger, jwt *utils.JWTHelper, validate *validator.Validate, movieRepository *repository.MovieRepository) *MovieUseCase {
+func NewMovieUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Validate, movieRepository *repository.MovieRepository) *MovieUseCase {
 	return &MovieUseCase{
 		DB:              db,
 		Log:             log,
-		JWT:             jwt,
 		Validate:        validate,
 		MovieRepository: movieRepository,
 	}

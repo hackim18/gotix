@@ -8,6 +8,7 @@ import (
 	"gotix/internal/usecase"
 	"gotix/internal/utils"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
@@ -30,9 +31,11 @@ func NewMovieController(movieUseCase *usecase.MovieUseCase, log *logrus.Logger, 
 }
 
 func (c *MovieController) GetAll(ctx *gin.Context) {
+	page, _ := strconv.Atoi(ctx.Query("page"))
+	size, _ := strconv.Atoi(ctx.Query("size"))
 	request := &model.GetAllMoviesRequest{
-		Page: ctx.Query("page"),
-		Size: ctx.Query("size"),
+		Page: page,
+		Size: size,
 	}
 
 	response, err := c.MovieUseCase.GetAll(ctx, request)
