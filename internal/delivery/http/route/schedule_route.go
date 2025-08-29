@@ -7,4 +7,5 @@ func (c *RouteConfig) RegisterScheduleRoutes(rg *gin.RouterGroup) {
 
 	schedule.GET("/", c.AuthMiddleware, c.ScheduleController.GetSchedules)
 	schedule.GET("/:id", c.AuthMiddleware, c.ScheduleController.GetScheduleByID)
+	schedule.POST("/", c.AuthMiddleware, c.AdminMiddleware, c.ScheduleController.CreateSchedule)
 }

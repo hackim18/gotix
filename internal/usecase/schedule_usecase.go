@@ -22,13 +22,15 @@ type ScheduleUseCase struct {
 	Log                *logrus.Logger
 	Validate           *validator.Validate
 	ScheduleRepository *repository.ScheduleRepository
+	MovieUseCase       *MovieUseCase
 }
 
-func NewScheduleUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Validate, scheduleRepository *repository.ScheduleRepository) *ScheduleUseCase {
+func NewScheduleUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Validate, movieUseCase *MovieUseCase, scheduleRepository *repository.ScheduleRepository) *ScheduleUseCase {
 	return &ScheduleUseCase{
 		DB:                 db,
 		Log:                log,
 		Validate:           validate,
+		MovieUseCase:       movieUseCase,
 		ScheduleRepository: scheduleRepository,
 	}
 }
@@ -63,4 +65,50 @@ func (c *ScheduleUseCase) GetScheduleByID(ctx *gin.Context, id uuid.UUID) (*mode
 	}
 
 	return converter.ScheduleToScheduleResponse(movie), nil
+}
+
+func (c *ScheduleUseCase) CreateSchedule(ctx *gin.Context, request *model.CreateScheduleRequest) (*model.ScheduleResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	schedule := &entity.Schedule{
+		MovieID:    request.MovieID,
+		StudioName: request.StudioName,
+		ShowTime:   request.ShowTime,
+		Capacity:   request.Capacity,
+		Price:      request.Price,
+		Status:     entity.StatusActive,
+	}
+
+	movie, err := c.MovieUseCase.GetByID(ctx, request.MovieID.String())
+	if err != nil {
+		c.Log.Warnf("Failed to get movie by ID: %+v", err)
+		return nil, utils.Error(constants.ErrGetMovies, http.StatusInternalServerError, err)
+	}
+	if movie == nil {
+		c.Log.Infof("Movie with ID %s not found", request.MovieID)
+		return nil, utils.Error(constants.ErrNoMoviesFound, http.StatusNotFound, nil)
+	}
+
+	total, err := c.ScheduleRepository.CountByCondition(tx, "show_time = ? AND studio_name = ?", request.ShowTime, request.StudioName)
+	if err != nil {
+		c.Log.Warnf("Failed to count schedule by condition: %+v", err)
+		return nil, utils.Error(constants.ErrCreateSchedule, http.StatusInternalServerError, err)
+	}
+	if total > 0 {
+		c.Log.Infof("Schedule already exists for show_time %s and studio_name %s", request.ShowTime, request.StudioName)
+		return nil, utils.Error(constants.ErrScheduleConflict, http.StatusConflict, nil)
+	}
+
+	if err := c.ScheduleRepository.Create(tx, schedule); err != nil {
+		c.Log.Warnf("Failed to create schedule: %+v", err)
+		return nil, utils.Error(constants.ErrCreateSchedule, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return nil, utils.Error(constants.ErrCreateSchedule, http.StatusInternalServerError, err)
+	}
+
+	return converter.ScheduleToScheduleResponse(schedule), nil
 }

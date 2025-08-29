@@ -25,3 +25,11 @@ type ScheduleResponse struct {
 	CreatedAt  time.Time             `json:"created_at"`
 	UpdatedAt  time.Time             `json:"updated_at"`
 }
+
+type CreateScheduleRequest struct {
+	MovieID    uuid.UUID `json:"movie_id" validate:"required"`
+	StudioName string    `json:"studio_name" validate:"required"`
+	ShowTime   time.Time `json:"show_time" validate:"required"`
+	Capacity   int       `json:"capacity" validate:"required,min=1"`
+	Price      float64   `json:"price" validate:"required,gt=0"`
+}

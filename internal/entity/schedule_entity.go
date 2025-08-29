@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type ScheduleStatus string
@@ -30,4 +31,11 @@ type Schedule struct {
 
 func (Schedule) TableName() string {
 	return "schedules"
+}
+
+func (m *Schedule) BeforeCreate(_ *gorm.DB) (err error) {
+	if m.ID == uuid.Nil {
+		m.ID = uuid.New()
+	}
+	return
 }
