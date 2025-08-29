@@ -78,3 +78,16 @@ func (c *SeatController) DeleteSeatsByScheduleID(ctx *gin.Context) {
 	res := utils.SuccessResponse(ctx, http.StatusOK, constants.SeatsDeleted, gin.H{"schedule_id": id})
 	ctx.JSON(res.StatusCode, res)
 }
+
+func (c *SeatController) DeleteSeatByID(ctx *gin.Context) {
+	id := ctx.Param("id")
+	err := c.SeatUseCase.DeleteSeatByID(ctx, id)
+	if err != nil {
+		c.Log.Warnf("Failed to delete seat by id: %+v", err)
+		utils.HandleHTTPError(ctx, err)
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.SeatDeleted, gin.H{"seat_id": id})
+	ctx.JSON(res.StatusCode, res)
+}

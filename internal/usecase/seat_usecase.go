@@ -3,6 +3,7 @@ package usecase
 import (
 	"fmt"
 	"gotix/internal/constants"
+	"gotix/internal/entity"
 	"gotix/internal/model"
 	"gotix/internal/model/converter"
 	"gotix/internal/repository"
@@ -117,6 +118,37 @@ func (c *SeatUseCase) DeleteSeatsByScheduleID(ctx *gin.Context, scheduleID strin
 	}
 
 	if err := c.ScheduleRepository.UpdateCapacity(tx, uuid.MustParse(scheduleID), 0); err != nil {
+		c.Log.Warnf("Failed to update schedule capacity: %+v", err)
+		return utils.Error(constants.ErrUpdateSchedule, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return utils.Error(constants.ErrCommitTransaction, http.StatusInternalServerError, err)
+	}
+
+	return nil
+}
+
+func (c *SeatUseCase) DeleteSeatByID(ctx *gin.Context, seatID string) error {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	seat := new(entity.Seat)
+	if err := c.SeatRepository.FindById(tx, seat, seatID); err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return utils.Error(constants.ErrNoSeatsFound, http.StatusNotFound, nil)
+		}
+		c.Log.Warnf("Failed to get movie by ID: %+v", err)
+		return utils.Error(constants.ErrGetSeats, http.StatusInternalServerError, err)
+	}
+
+	if err := c.SeatRepository.Delete(tx, seat); err != nil {
+		c.Log.Warnf("Failed to delete seat by id: %+v", err)
+		return utils.Error(constants.ErrDeleteSeats, http.StatusInternalServerError, err)
+	}
+
+	if err := c.ScheduleRepository.IncreaseOrDecreaseCapacity(tx, seat.ScheduleID, -1); err != nil {
 		c.Log.Warnf("Failed to update schedule capacity: %+v", err)
 		return utils.Error(constants.ErrUpdateSchedule, http.StatusInternalServerError, err)
 	}
