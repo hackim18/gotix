@@ -38,10 +38,12 @@ func Bootstrap(config *BootstrapConfig) {
 	scheduleController := http.NewScheduleController(scheduleUseCase, config.Log, config.Validate)
 
 	authMiddleware := middleware.NewAuth(userUseCase)
+	adminMiddleware := middleware.NewAdminMiddleware()
 
 	routeConfig := route.RouteConfig{
 		App:                config.App,
 		AuthMiddleware:     authMiddleware,
+		AdminMiddleware:    adminMiddleware,
 		Viper:              config.Viper,
 		UserController:     userController,
 		MovieController:    movieController,

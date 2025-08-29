@@ -2,8 +2,6 @@ package http
 
 import (
 	"gotix/internal/constants"
-	"gotix/internal/delivery/http/middleware"
-	"gotix/internal/entity"
 	"gotix/internal/model"
 	"gotix/internal/usecase"
 	"gotix/internal/utils"
@@ -85,13 +83,6 @@ func (c *MovieController) GetByID(ctx *gin.Context) {
 }
 
 func (c *MovieController) Create(ctx *gin.Context) {
-	auth := middleware.GetUser(ctx)
-	if auth.Role != entity.RoleAdmin {
-		c.Log.Warnf("Unauthorized access by user ID: %s with role: %s", auth.UserID, auth.Role)
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrUnauthorized, http.StatusUnauthorized, nil))
-		return
-	}
-
 	request := new(model.MovieRequest)
 	if err := ctx.ShouldBindJSON(request); err != nil {
 		c.Log.Warnf("Failed to bind request body: %+v", err)
@@ -123,13 +114,6 @@ func (c *MovieController) Create(ctx *gin.Context) {
 }
 
 func (c *MovieController) Update(ctx *gin.Context) {
-	auth := middleware.GetUser(ctx)
-	if auth.Role != entity.RoleAdmin {
-		c.Log.Warnf("Unauthorized access by user ID: %s with role: %s", auth.UserID, auth.Role)
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrUnauthorized, http.StatusUnauthorized, nil))
-		return
-	}
-
 	id := ctx.Param("id")
 	request := new(model.MovieRequest)
 	if err := ctx.ShouldBindJSON(request); err != nil {
@@ -162,15 +146,7 @@ func (c *MovieController) Update(ctx *gin.Context) {
 }
 
 func (c *MovieController) Delete(ctx *gin.Context) {
-	auth := middleware.GetUser(ctx)
-	if auth.Role != entity.RoleAdmin {
-		c.Log.Warnf("Unauthorized access by user ID: %s with role: %s", auth.UserID, auth.Role)
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrUnauthorized, http.StatusUnauthorized, nil))
-		return
-	}
-
 	idStr := ctx.Param("id")
-
 	deletedID, err := c.MovieUseCase.Delete(ctx, idStr)
 	if err != nil {
 		c.Log.Warnf("Failed to delete movie: %+v", err)

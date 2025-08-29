@@ -11,6 +11,7 @@ type RouteConfig struct {
 	App                *gin.Engine
 	Viper              *viper.Viper
 	AuthMiddleware     gin.HandlerFunc
+	AdminMiddleware    gin.HandlerFunc
 	UserController     *http.UserController
 	MovieController    *http.MovieController
 	ScheduleController *http.ScheduleController
