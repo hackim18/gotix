@@ -33,20 +33,20 @@ func NewMovieUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Valida
 	}
 }
 
-func (c *MovieUseCase) GetAll(ctx *gin.Context, request *model.GetAllMoviesRequest) ([]model.MovieResponse, error) {
+func (c *MovieUseCase) GetAll(ctx *gin.Context, request *model.GetAllMoviesRequest) ([]model.MovieResponse, int64, error) {
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 
-	movies, err := c.MovieRepository.FindAllWithPagination(tx, request)
+	movies, total, err := c.MovieRepository.FindAllWithPagination(tx, request)
 	if err != nil {
 		c.Log.Warnf("Failed to get movies: %+v", err)
-		return nil, utils.Error(constants.ErrGetMovies, http.StatusInternalServerError, err)
+		return nil, 0, utils.Error(constants.ErrGetMovies, http.StatusInternalServerError, err)
 	}
 	if len(movies) == 0 {
-		return nil, nil
+		return nil, 0, nil
 	}
 
-	return converter.MoviesToMovieResponses(movies), nil
+	return converter.MoviesToMovieResponses(movies), total, nil
 }
 
 func (c *MovieUseCase) GetByID(ctx *gin.Context, id string) (*model.MovieResponse, error) {

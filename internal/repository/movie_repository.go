@@ -19,9 +19,10 @@ func NewMovieRepository(log *logrus.Logger) *MovieRepository {
 	}
 }
 
-func (r *MovieRepository) FindAllWithPagination(tx *gorm.DB, request *model.GetAllMoviesRequest) ([]entity.Movie, error) {
+func (r *MovieRepository) FindAllWithPagination(tx *gorm.DB, request *model.GetAllMoviesRequest) ([]entity.Movie, int64, error) {
 	var movies []entity.Movie
 	query := tx.Model(&entity.Movie{})
+	var total int64
 
 	if request.Page <= 0 {
 		request.Page = 1
@@ -30,10 +31,17 @@ func (r *MovieRepository) FindAllWithPagination(tx *gorm.DB, request *model.GetA
 		request.Size = 100
 	}
 
-	err := query.Limit(request.Size).Offset((request.Page - 1) * request.Size).Order("created_at desc").Find(&movies).Error
+	if err := query.Count(&total).Error; err != nil {
+		r.Log.Warnf("Failed to count movies: %+v", err)
+		return nil, 0, err
+	}
+
+	offset := (request.Page - 1) * request.Size
+
+	err := query.Limit(request.Size).Offset(offset).Order("created_at desc").Find(&movies).Error
 	if err != nil {
 		r.Log.Warnf("Failed to find movies with pagination: %+v", err)
-		return nil, err
+		return nil, 0, err
 	}
-	return movies, nil
+	return movies, total, nil
 }

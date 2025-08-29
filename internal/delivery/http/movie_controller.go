@@ -7,6 +7,7 @@ import (
 	"gotix/internal/model"
 	"gotix/internal/usecase"
 	"gotix/internal/utils"
+	"math"
 	"net/http"
 	"strconv"
 
@@ -31,14 +32,14 @@ func NewMovieController(movieUseCase *usecase.MovieUseCase, log *logrus.Logger, 
 }
 
 func (c *MovieController) GetAll(ctx *gin.Context) {
-	page, _ := strconv.Atoi(ctx.Query("page"))
-	size, _ := strconv.Atoi(ctx.Query("size"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+	size, _ := strconv.Atoi(ctx.DefaultQuery("size", "10"))
 	request := &model.GetAllMoviesRequest{
 		Page: page,
 		Size: size,
 	}
 
-	response, err := c.MovieUseCase.GetAll(ctx, request)
+	response, total, err := c.MovieUseCase.GetAll(ctx, request)
 	if err != nil {
 		c.Log.Warnf("Failed to get movies: %+v", err)
 		utils.HandleHTTPError(ctx, utils.Error(constants.ErrGetMovies, http.StatusInternalServerError, err))
@@ -50,7 +51,17 @@ func (c *MovieController) GetAll(ctx *gin.Context) {
 		return
 	}
 
-	res := utils.SuccessResponse(ctx, http.StatusOK, constants.MoviesFetched, response)
+	totalPages := int(math.Ceil(float64(total) / float64(size)))
+	pagination := model.PageMetadata{
+		CurrentPage: page,
+		PageSize:    size,
+		TotalPage:   int64(totalPages),
+		TotalItem:   total,
+		HasNext:     page < totalPages,
+		HasPrevious: page > 1,
+	}
+
+	res := utils.SuccessWithPaginationResponse(ctx, http.StatusOK, constants.MoviesFetched, response, pagination)
 	ctx.JSON(res.StatusCode, res)
 }
 
