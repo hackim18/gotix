@@ -133,7 +133,7 @@ func (c *MovieController) Update(ctx *gin.Context) {
 	response, err := c.MovieUseCase.Update(ctx, uuidID, request)
 	if err != nil {
 		c.Log.Warnf("Failed to update movie: %+v", err)
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrUpdateMovie, http.StatusInternalServerError, err))
+		utils.HandleHTTPError(ctx, err)
 		return
 	}
 	if response == nil {
@@ -151,7 +151,7 @@ func (c *MovieController) Delete(ctx *gin.Context) {
 	deletedID, err := c.MovieUseCase.Delete(ctx, idStr)
 	if err != nil {
 		c.Log.Warnf("Failed to delete movie: %+v", err)
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrDeleteMovie, http.StatusInternalServerError, err))
+		utils.HandleHTTPError(ctx, err)
 		return
 	}
 	if deletedID == uuid.Nil {

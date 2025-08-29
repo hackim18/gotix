@@ -56,7 +56,7 @@ func (c *MovieUseCase) GetByID(ctx *gin.Context, id string) (*model.MovieRespons
 	movie := new(entity.Movie)
 	if err := c.MovieRepository.FindById(tx, movie, id); err != nil {
 		if err == gorm.ErrRecordNotFound {
-			return nil, nil
+			return nil, utils.Error(constants.ErrMovieNotFound, http.StatusNotFound, err)
 		}
 		c.Log.Warnf("Failed to get movie by ID: %+v", err)
 		return nil, utils.Error(constants.ErrGetMovieByID, http.StatusInternalServerError, err)
@@ -106,7 +106,7 @@ func (c *MovieUseCase) Update(ctx *gin.Context, id uuid.UUID, request *model.Mov
 	movie := new(entity.Movie)
 	if err := c.MovieRepository.FindById(tx, movie, id); err != nil {
 		if err == gorm.ErrRecordNotFound {
-			return nil, nil
+			return nil, utils.Error(constants.ErrMovieNotFound, http.StatusNotFound, err)
 		}
 		c.Log.Warnf("Failed to get movie by ID: %+v", err)
 		return nil, utils.Error(constants.ErrGetMovieByID, http.StatusInternalServerError, err)
@@ -137,7 +137,7 @@ func (c *MovieUseCase) Delete(ctx *gin.Context, id string) (uuid.UUID, error) {
 	movie := new(entity.Movie)
 	if err := c.MovieRepository.FindById(tx, movie, id); err != nil {
 		if err == gorm.ErrRecordNotFound {
-			return uuid.Nil, nil
+			return uuid.Nil, utils.Error(constants.ErrMovieNotFound, http.StatusNotFound, nil)
 		}
 		c.Log.Warnf("Failed to get movie by ID: %+v", err)
 		return uuid.Nil, utils.Error(constants.ErrGetMovieByID, http.StatusInternalServerError, err)
