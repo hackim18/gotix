@@ -56,7 +56,7 @@ func (c *ScheduleUseCase) GetScheduleByID(ctx *gin.Context, id uuid.UUID) (*mode
 	defer tx.Rollback()
 
 	movie := new(entity.Schedule)
-	if err := c.ScheduleRepository.FindById(tx, movie, id); err != nil {
+	if err := c.ScheduleRepository.FindById(tx, movie, id, "Movie"); err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return nil, nil
 		}

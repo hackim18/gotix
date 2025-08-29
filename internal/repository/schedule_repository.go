@@ -24,7 +24,7 @@ func (r *ScheduleRepository) FindSchedules(tx *gorm.DB, request *model.GetSchedu
 	var schedules []entity.Schedule
 	var total int64
 
-	query := tx.Model(&entity.Schedule{})
+	query := tx.Model(&entity.Schedule{}).Preload("Movie")
 
 	if request.Page <= 0 {
 		request.Page = 1

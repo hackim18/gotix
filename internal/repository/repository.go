@@ -30,7 +30,10 @@ func (r *Repository[T]) CountByCondition(db *gorm.DB, condition string, args ...
 	return total, err
 }
 
-func (r *Repository[T]) FindById(db *gorm.DB, entity *T, id any) error {
+func (r *Repository[T]) FindById(db *gorm.DB, entity *T, id any, preloads ...string) error {
+	for _, preload := range preloads {
+		db = db.Preload(preload)
+	}
 	return db.Where("id = ?", id).Take(entity).Error
 }
 

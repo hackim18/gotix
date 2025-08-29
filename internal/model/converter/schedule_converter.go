@@ -18,6 +18,7 @@ func SchedulesToScheduleResponses(schedules []entity.Schedule) []model.ScheduleR
 			Status:     schedule.Status,
 			CreatedAt:  schedule.CreatedAt,
 			UpdatedAt:  schedule.UpdatedAt,
+			Movie:      *MovieToMovieResponse(&schedule.Movie),
 		}
 	}
 	return responses
@@ -37,5 +38,6 @@ func ScheduleToScheduleResponse(schedule *entity.Schedule) *model.ScheduleRespon
 		Status:     schedule.Status,
 		CreatedAt:  schedule.CreatedAt,
 		UpdatedAt:  schedule.UpdatedAt,
+		Movie:      *MovieToMovieResponse(&schedule.Movie),
 	}
 }
