@@ -1,0 +1,24 @@
+package converter
+
+import (
+	"gotix/internal/entity"
+	"gotix/internal/model"
+)
+
+func SchedulesToScheduleResponses(schedules []entity.Schedule) []model.ScheduleResponse {
+	responses := make([]model.ScheduleResponse, len(schedules))
+	for i, schedule := range schedules {
+		responses[i] = model.ScheduleResponse{
+			ID:         schedule.ID,
+			MovieID:    schedule.MovieID,
+			StudioName: schedule.StudioName,
+			ShowTime:   schedule.ShowTime,
+			Capacity:   schedule.Capacity,
+			Price:      schedule.Price,
+			Status:     schedule.Status,
+			CreatedAt:  schedule.CreatedAt,
+			UpdatedAt:  schedule.UpdatedAt,
+		}
+	}
+	return responses
+}

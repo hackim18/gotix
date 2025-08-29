@@ -8,12 +8,13 @@ import (
 )
 
 type RouteConfig struct {
-	App               *gin.Engine
-	Viper             *viper.Viper
-	AuthMiddleware    gin.HandlerFunc
-	UserController    *http.UserController
-	MovieController   *http.MovieController
-	SwaggerController *http.SwaggerController
+	App                *gin.Engine
+	Viper              *viper.Viper
+	AuthMiddleware     gin.HandlerFunc
+	UserController     *http.UserController
+	MovieController    *http.MovieController
+	ScheduleController *http.ScheduleController
+	SwaggerController  *http.SwaggerController
 }
 
 func (c *RouteConfig) Setup() {
@@ -21,6 +22,7 @@ func (c *RouteConfig) Setup() {
 
 	c.RegisterUserRoutes(api)
 	c.RegisterMoviesRoutes(api)
+	c.RegisterScheduleRoutes(api)
 	c.RegisterSwaggerRoutes(c.App)
 	c.RegisterCommonRoutes(c.App)
 }

@@ -27,21 +27,25 @@ type BootstrapConfig struct {
 func Bootstrap(config *BootstrapConfig) {
 	userRepository := repository.NewUserRepository(config.Log)
 	movieRepository := repository.NewMovieRepository(config.Log)
+	scheduleRepository := repository.NewScheduleRepository(config.Log)
 
 	userUseCase := usecase.NewUserUsecase(config.DB, config.Log, config.JWT, config.Validate, userRepository)
-	movieUseCase := usecase.NewMovieUsecase(config.DB, config.Log, config.JWT, config.Validate, movieRepository)
+	movieUseCase := usecase.NewMovieUsecase(config.DB, config.Log, config.Validate, movieRepository)
+	scheduleUseCase := usecase.NewScheduleUsecase(config.DB, config.Log, config.Validate, scheduleRepository)
 
 	userController := http.NewUserController(userUseCase, config.Log, config.Validate)
 	movieController := http.NewMovieController(movieUseCase, config.Log, config.Validate)
+	scheduleController := http.NewScheduleController(scheduleUseCase, config.Log, config.Validate)
 
 	authMiddleware := middleware.NewAuth(userUseCase)
 
 	routeConfig := route.RouteConfig{
-		App:             config.App,
-		AuthMiddleware:  authMiddleware,
-		Viper:           config.Viper,
-		UserController:  userController,
-		MovieController: movieController,
+		App:                config.App,
+		AuthMiddleware:     authMiddleware,
+		Viper:              config.Viper,
+		UserController:     userController,
+		MovieController:    movieController,
+		ScheduleController: scheduleController,
 	}
 	routeConfig.Setup()
 }
