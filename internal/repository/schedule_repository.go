@@ -20,7 +20,7 @@ func NewScheduleRepository(log *logrus.Logger) *ScheduleRepository {
 	}
 }
 
-func (r *ScheduleRepository) FindSchedules(tx *gorm.DB, request *model.GetSchedulesRequest) (*[]entity.Schedule, int64, error) {
+func (r *ScheduleRepository) FindSchedules(tx *gorm.DB, request *model.GetSchedulesRequest) ([]entity.Schedule, int64, error) {
 	var schedules []entity.Schedule
 	var total int64
 
@@ -59,8 +59,8 @@ func (r *ScheduleRepository) FindSchedules(tx *gorm.DB, request *model.GetSchedu
 	}
 
 	if len(schedules) == 0 {
-		return &[]entity.Schedule{}, total, nil
+		return []entity.Schedule{}, total, nil
 	}
 
-	return &schedules, total, nil
+	return schedules, total, nil
 }

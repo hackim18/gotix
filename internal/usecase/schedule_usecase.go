@@ -40,9 +40,9 @@ func (c *ScheduleUseCase) FindSchedules(ctx *gin.Context, request *model.GetSche
 		c.Log.Warnf("Failed to get schedules: %+v", err)
 		return nil, 0, utils.Error(constants.ErrGetSchedules, http.StatusInternalServerError, err)
 	}
-	if len(*schedules) == 0 {
+	if len(schedules) == 0 {
 		return nil, 0, nil
 	}
 
-	return converter.SchedulesToScheduleResponses(*schedules), total, nil
+	return converter.SchedulesToScheduleResponses(schedules), total, nil
 }
