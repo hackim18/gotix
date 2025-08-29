@@ -9,4 +9,5 @@ func (c *RouteConfig) RegisterScheduleRoutes(rg *gin.RouterGroup) {
 	schedule.GET("/:id", c.ScheduleController.GetScheduleByID)
 	schedule.POST("/", c.AuthMiddleware, c.AdminMiddleware, c.ScheduleController.CreateSchedule)
 	schedule.PUT("/:id", c.AuthMiddleware, c.AdminMiddleware, c.ScheduleController.UpdateSchedule)
+	schedule.DELETE("/:id", c.AuthMiddleware, c.AdminMiddleware, c.ScheduleController.DeleteSchedule)
 }

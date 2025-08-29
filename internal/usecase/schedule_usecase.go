@@ -164,3 +164,29 @@ func (c *ScheduleUseCase) UpdateSchedule(ctx *gin.Context, id uuid.UUID, request
 
 	return converter.ScheduleToScheduleResponse(schedule), nil
 }
+
+func (c *ScheduleUseCase) DeleteSchedule(ctx *gin.Context, id uuid.UUID) (uuid.UUID, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	schedule := new(entity.Schedule)
+	if err := c.ScheduleRepository.FindById(tx, schedule, id); err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return uuid.Nil, utils.Error(constants.ErrScheduleNotFound, http.StatusNotFound, nil)
+		}
+		c.Log.Warnf("Failed to get schedule by ID: %+v", err)
+		return uuid.Nil, utils.Error(constants.ErrGetScheduleByID, http.StatusInternalServerError, err)
+	}
+
+	if err := c.ScheduleRepository.Delete(tx, schedule); err != nil {
+		c.Log.Warnf("Failed to delete schedule: %+v", err)
+		return uuid.Nil, utils.Error(constants.ErrDeleteSchedule, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return uuid.Nil, utils.Error(constants.ErrDeleteSchedule, http.StatusInternalServerError, err)
+	}
+
+	return schedule.ID, nil
+}

@@ -161,3 +161,28 @@ func (c *ScheduleController) UpdateSchedule(ctx *gin.Context) {
 	res := utils.SuccessResponse(ctx, http.StatusOK, constants.ScheduleUpdated, response)
 	ctx.JSON(res.StatusCode, res)
 }
+
+func (c *ScheduleController) DeleteSchedule(ctx *gin.Context) {
+	id := ctx.Param("id")
+	uuidID, err := uuid.Parse(id)
+	if err != nil {
+		c.Log.Warnf("Invalid UUID format for schedule ID: %s", id)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidID, http.StatusBadRequest, err))
+		return
+	}
+
+	deletedID, err := c.ScheduleUseCase.DeleteSchedule(ctx, uuidID)
+	if err != nil {
+		c.Log.Warnf("Failed to delete schedule: %+v", err)
+		utils.HandleHTTPError(ctx, err)
+		return
+	}
+	if deletedID == uuid.Nil {
+		c.Log.Infof("Schedule not found with ID: %s", id)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrScheduleNotFound, http.StatusNotFound, nil))
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.ScheduleDeleted, gin.H{"schedule_id": deletedID})
+	ctx.JSON(res.StatusCode, res)
+}
