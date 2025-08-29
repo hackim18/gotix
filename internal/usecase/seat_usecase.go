@@ -11,24 +11,27 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
+	"github.com/google/uuid"
 
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
 
 type SeatUseCase struct {
-	DB             *gorm.DB
-	Log            *logrus.Logger
-	Validate       *validator.Validate
-	SeatRepository *repository.SeatRepository
+	DB                 *gorm.DB
+	Log                *logrus.Logger
+	Validate           *validator.Validate
+	SeatRepository     *repository.SeatRepository
+	ScheduleRepository *repository.ScheduleRepository
 }
 
-func NewSeatUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Validate, seatRepository *repository.SeatRepository) *SeatUseCase {
+func NewSeatUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Validate, seatRepository *repository.SeatRepository, scheduleRepository *repository.ScheduleRepository) *SeatUseCase {
 	return &SeatUseCase{
-		DB:             db,
-		Log:            log,
-		Validate:       validate,
-		SeatRepository: seatRepository,
+		DB:                 db,
+		Log:                log,
+		Validate:           validate,
+		SeatRepository:     seatRepository,
+		ScheduleRepository: scheduleRepository,
 	}
 }
 
@@ -82,6 +85,12 @@ func (c *SeatUseCase) GenerateSeats(ctx *gin.Context, scheduleID string, request
 	if err != nil {
 		c.Log.Warnf("Failed to create seats: %+v", err)
 		return nil, utils.Error("Failed to create seats", http.StatusInternalServerError, err)
+	}
+
+	err = c.ScheduleRepository.UpdateCapacity(tx, uuid.MustParse(scheduleID), len(entitySeats))
+	if err != nil {
+		c.Log.Warnf("Failed to update schedule capacity: %+v", err)
+		return nil, utils.Error("Failed to update schedule capacity", http.StatusInternalServerError, err)
 	}
 
 	seats, err = c.SeatRepository.GetSeatsByScheduleID(tx, scheduleID)
