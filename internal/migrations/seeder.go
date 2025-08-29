@@ -14,6 +14,7 @@ func Seeder(db *gorm.DB, logger *logrus.Logger) error {
 
 	seedFromJSON("internal/migrations/json/movies.json", &[]entity.Movie{}, db, logger)
 	seedFromJSON("internal/migrations/json/schedules.json", &[]entity.Schedule{}, db, logger)
+	seedFromJSON("internal/migrations/json/seats.json", &[]entity.Seat{}, db, logger)
 
 	return nil
 }
