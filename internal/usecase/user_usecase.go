@@ -223,3 +223,44 @@ func (c *UserUseCase) GetByID(ctx context.Context, userID uuid.UUID) (*model.Use
 
 	return converter.UserToResponse(user), nil
 }
+
+func (c *UserUseCase) ChangePassword(ctx context.Context, userID uuid.UUID, request *model.ChangePasswordRequest) error {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	user := new(entity.User)
+	if err := c.UserRepository.FindById(tx, user, userID); err != nil {
+		c.Log.Warnf("Failed to find user by id : %+v", err)
+		return utils.Error(constants.ErrUserNotFound, http.StatusNotFound, err)
+	}
+
+	if request.NewPassword != request.ConfirmPassword {
+		c.Log.Warnf("New password and confirm password do not match")
+		return utils.Error(constants.ErrPasswordNotMatch, http.StatusBadRequest, nil)
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(request.OldPassword)); err != nil {
+		c.Log.Warnf("Invalid old password : %+v", err)
+		return utils.Error(constants.ErrInvalidOldPassword, http.StatusUnauthorized, err)
+	}
+
+	newPasswordHash, err := bcrypt.GenerateFromPassword([]byte(request.NewPassword), bcrypt.DefaultCost)
+	if err != nil {
+		c.Log.Warnf("Failed to generate bcrypt hash for new password : %+v", err)
+		return utils.Error(constants.ErrProcessPassword, http.StatusInternalServerError, err)
+	}
+
+	user.PasswordHash = string(newPasswordHash)
+
+	if err := c.UserRepository.Update(tx, user); err != nil {
+		c.Log.Warnf("Failed to update user password : %+v", err)
+		return utils.Error(constants.ErrChangePassword, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed commit transaction : %+v", err)
+		return utils.Error(constants.ErrCommitTransaction, http.StatusInternalServerError, err)
+	}
+
+	return nil
+}

@@ -32,8 +32,10 @@ func (u *User) BeforeCreate(_ *gorm.DB) (err error) {
 	if u.ID == uuid.Nil {
 		u.ID = uuid.New()
 	}
+
 	if u.Role == "" {
 		u.Role = RoleUser
 	}
+
 	return
 }

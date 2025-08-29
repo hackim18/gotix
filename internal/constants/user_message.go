@@ -5,6 +5,7 @@ const (
 	UserLoggedIn       = "User logged in successfully"
 	TokenRefreshed     = "Token refreshed successfully"
 	UserProfileFetched = "User profile fetched successfully"
+	PasswordChanged    = "Password changed successfully"
 )
 
 const (
@@ -18,4 +19,7 @@ const (
 	ErrCreateUser             = "Failed to create user"
 	ErrCommitTransaction      = "Failed to commit transaction"
 	ErrUserNotFound           = "User not found"
+	ErrChangePassword         = "Failed to change password"
+	ErrPasswordNotMatch       = "New password and confirm password do not match"
+	ErrInvalidOldPassword     = "Old password is incorrect"
 )
