@@ -15,6 +15,7 @@ type RouteConfig struct {
 	UserController     *http.UserController
 	MovieController    *http.MovieController
 	ScheduleController *http.ScheduleController
+	SeatController     *http.SeatController
 	SwaggerController  *http.SwaggerController
 }
 
@@ -24,6 +25,7 @@ func (c *RouteConfig) Setup() {
 	c.RegisterUserRoutes(api)
 	c.RegisterMoviesRoutes(api)
 	c.RegisterScheduleRoutes(api)
+	c.RegisterSeatsRoutes(api)
 	c.RegisterSwaggerRoutes(c.App)
 	c.RegisterCommonRoutes(c.App)
 }

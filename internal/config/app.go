@@ -28,14 +28,17 @@ func Bootstrap(config *BootstrapConfig) {
 	userRepository := repository.NewUserRepository(config.Log)
 	movieRepository := repository.NewMovieRepository(config.Log)
 	scheduleRepository := repository.NewScheduleRepository(config.Log)
+	seatRepository := repository.NewSeatRepository(config.Log)
 
 	userUseCase := usecase.NewUserUsecase(config.DB, config.Log, config.JWT, config.Validate, userRepository)
 	movieUseCase := usecase.NewMovieUsecase(config.DB, config.Log, config.Validate, movieRepository)
 	scheduleUseCase := usecase.NewScheduleUsecase(config.DB, config.Log, config.Validate, movieUseCase, scheduleRepository)
+	seatUseCase := usecase.NewSeatUsecase(config.DB, config.Log, config.Validate, seatRepository)
 
 	userController := http.NewUserController(userUseCase, config.Log, config.Validate)
 	movieController := http.NewMovieController(movieUseCase, config.Log, config.Validate)
 	scheduleController := http.NewScheduleController(scheduleUseCase, config.Log, config.Validate)
+	seatController := http.NewSeatController(seatUseCase, config.Log, config.Validate)
 
 	authMiddleware := middleware.NewAuth(userUseCase)
 	adminMiddleware := middleware.NewAdminMiddleware()
@@ -48,6 +51,7 @@ func Bootstrap(config *BootstrapConfig) {
 		UserController:     userController,
 		MovieController:    movieController,
 		ScheduleController: scheduleController,
+		SeatController:     seatController,
 	}
 	routeConfig.Setup()
 }
