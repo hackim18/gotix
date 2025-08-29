@@ -99,7 +99,7 @@ func (c *MovieUseCase) Create(ctx *gin.Context, request *model.MovieRequest) (*m
 	return converter.MovieToMovieResponse(movie), nil
 }
 
-func (c *MovieUseCase) Update(ctx *gin.Context, id string, request *model.MovieRequest) (*model.MovieResponse, error) {
+func (c *MovieUseCase) Update(ctx *gin.Context, id uuid.UUID, request *model.MovieRequest) (*model.MovieResponse, error) {
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 

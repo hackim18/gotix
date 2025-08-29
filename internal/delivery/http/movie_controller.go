@@ -110,6 +110,12 @@ func (c *MovieController) Create(ctx *gin.Context) {
 
 func (c *MovieController) Update(ctx *gin.Context) {
 	id := ctx.Param("id")
+	uuidID, err := uuid.Parse(id)
+	if err != nil {
+		c.Log.Warnf("Invalid UUID format for movie ID: %s", id)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrMovieNotFound, http.StatusBadRequest, err))
+		return
+	}
 	request := new(model.MovieRequest)
 	if err := ctx.ShouldBindJSON(request); err != nil {
 		c.Log.Warnf("Failed to bind request body: %+v", err)
@@ -124,7 +130,7 @@ func (c *MovieController) Update(ctx *gin.Context) {
 		return
 	}
 
-	response, err := c.MovieUseCase.Update(ctx, id, request)
+	response, err := c.MovieUseCase.Update(ctx, uuidID, request)
 	if err != nil {
 		c.Log.Warnf("Failed to update movie: %+v", err)
 		utils.HandleHTTPError(ctx, utils.Error(constants.ErrUpdateMovie, http.StatusInternalServerError, err))
