@@ -14,6 +14,7 @@ type RouteConfig struct {
 	AdminMiddleware    gin.HandlerFunc
 	UserController     *http.UserController
 	MovieController    *http.MovieController
+	TicketController   *http.TicketController
 	ScheduleController *http.ScheduleController
 	SeatController     *http.SeatController
 	SwaggerController  *http.SwaggerController
@@ -26,6 +27,7 @@ func (c *RouteConfig) Setup() {
 	c.RegisterMoviesRoutes(api)
 	c.RegisterScheduleRoutes(api)
 	c.RegisterSeatsRoutes(api)
+	c.RegisterTicketsRoutes(api)
 	c.RegisterSwaggerRoutes(c.App)
 	c.RegisterCommonRoutes(c.App)
 }

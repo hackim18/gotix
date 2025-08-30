@@ -23,6 +23,21 @@ func SeatsToSeatResponses(seats []entity.Seat) []model.SeatResponse {
 	return responses
 }
 
+func SeatToSeatResponse(seat *entity.Seat) *model.SeatResponse {
+	if seat == nil {
+		return nil
+	}
+	return &model.SeatResponse{
+		ID:         seat.ID,
+		ScheduleID: seat.ScheduleID,
+		SeatNumber: seat.SeatNumber,
+		IsBooked:   seat.IsBooked,
+		Schedule:   *ScheduleToScheduleResponse(&seat.Schedule),
+		CreatedAt:  seat.CreatedAt,
+		UpdatedAt:  seat.UpdatedAt,
+	}
+}
+
 func ModelSeatsToEntitySeats(seats []model.Seat) []*entity.Seat {
 	entities := make([]*entity.Seat, len(seats))
 	for i, seat := range seats {
