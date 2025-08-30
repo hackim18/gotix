@@ -4,7 +4,7 @@
     "movieId": "1a2b3c4d-1111-2222-3333-444455556666",
     "studioName": "Studio 1",
     "showTime": "2025-08-29T19:00:00Z",
-    "capacity": 100,
+    "capacity": 35,
     "price": 50000,
     "status": "Active"
   },
