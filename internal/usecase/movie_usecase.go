@@ -155,3 +155,19 @@ func (c *MovieUseCase) Delete(ctx *gin.Context, id uuid.UUID) (uuid.UUID, error)
 
 	return movie.ID, nil
 }
+
+func (c *MovieUseCase) GetMovieReport(ctx *gin.Context, movieID uuid.UUID) (*model.MovieReportResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	report, err := c.MovieRepository.GetMovieReport(tx, movieID)
+	if err != nil {
+		c.Log.Warnf("Failed to get movie report: %+v", err)
+		return nil, utils.Error(constants.ErrGetMovieReport, http.StatusInternalServerError, err)
+	}
+	if report == nil {
+		return nil, utils.Error(constants.ErrMovieNotFound, http.StatusNotFound, nil)
+	}
+
+	return report, nil
+}

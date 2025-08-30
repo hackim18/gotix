@@ -4,6 +4,7 @@ import (
 	"gotix/internal/entity"
 	"gotix/internal/model"
 
+	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
@@ -44,4 +45,24 @@ func (r *MovieRepository) FindAllWithPagination(tx *gorm.DB, request *model.GetA
 		return nil, 0, err
 	}
 	return movies, total, nil
+}
+
+func (r *MovieRepository) GetMovieReport(tx *gorm.DB, movieID uuid.UUID) (*model.MovieReportResponse, error) {
+	var report model.MovieReportResponse
+
+	err := tx.Model(&entity.Movie{}).
+		Select("movies.id as movie_id, movies.title, COUNT(tickets.id) as total_tickets_sold, COALESCE(SUM(payments.amount), 0) as total_revenue").
+		Joins("LEFT JOIN schedules ON schedules.movie_id = movies.id").
+		Joins("LEFT JOIN seats ON seats.schedule_id = schedules.id").
+		Joins("LEFT JOIN tickets ON tickets.seat_id = seats.id").
+		Joins("LEFT JOIN payments ON payments.ticket_id = tickets.id AND payments.status = ?", entity.PaymentSuccess).
+		Where("movies.id = ?", movieID).
+		Group("movies.id").
+		Scan(&report).Error
+	if err != nil {
+		r.Log.Warnf("Failed to get movie report: %+v", err)
+		return nil, err
+	}
+
+	return &report, nil
 }

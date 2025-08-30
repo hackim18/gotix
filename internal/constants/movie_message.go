@@ -1,11 +1,12 @@
 package constants
 
 const (
-	MoviesFetched = "Movies fetched successfully"
-	MovieFetched  = "Movie fetched successfully"
-	MovieCreated  = "Movie created successfully"
-	MovieUpdated  = "Movie updated successfully"
-	MovieDeleted  = "Movie deleted successfully"
+	MoviesFetched      = "Movies fetched successfully"
+	MovieFetched       = "Movie fetched successfully"
+	MovieCreated       = "Movie created successfully"
+	MovieUpdated       = "Movie updated successfully"
+	MovieDeleted       = "Movie deleted successfully"
+	MovieReportSuccess = "Movie report fetched successfully"
 )
 
 const (
@@ -19,4 +20,5 @@ const (
 	ErrMovieAlreadyExists = "Movie with this title already exists"
 	ErrCheckMovie         = "Failed to check existing movie"
 	ErrUnauthorized       = "Only admin users are authorized to perform this action"
+	ErrGetMovieReport     = "Failed to get movie report"
 )

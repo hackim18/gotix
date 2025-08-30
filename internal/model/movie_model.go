@@ -28,3 +28,10 @@ type MovieRequest struct {
 	DurationMinutes int                `json:"duration_minutes" validate:"required,min=1"`
 	Rating          entity.MovieRating `json:"rating" validate:"required,oneof='G' 'PG' 'PG-13' 'R' 'NC-17'"`
 }
+
+type MovieReportResponse struct {
+	MovieID          uuid.UUID `json:"movie_id"`
+	Title            string    `json:"title"`
+	TotalTicketsSold int       `json:"total_tickets_sold"`
+	TotalRevenue     float64   `json:"total_revenue"`
+}
