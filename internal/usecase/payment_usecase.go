@@ -7,6 +7,7 @@ import (
 	"gotix/internal/constants"
 	"gotix/internal/entity"
 	"gotix/internal/model"
+	"gotix/internal/model/converter"
 	"gotix/internal/repository"
 	"gotix/internal/utils"
 	"log"
@@ -98,7 +99,7 @@ func (c *PaymentUseCase) PayTicket(ctx *gin.Context, auth *model.Auth, ticketID 
 		return nil, utils.Error(constants.ErrPaymentRequest, http.StatusInternalServerError, err)
 	}
 
-	err = c.PaymentRepository.CreatePayment(tx, ticketID, amount)
+	err = c.PaymentRepository.CreatePayment(tx, ticketID, amount, midtransResp.RedirectURL)
 	if err != nil {
 		c.Log.Warnf("Failed to pay ticket: %+v", err)
 		return nil, utils.Error(constants.ErrPayTicket, http.StatusInternalServerError, err)
@@ -117,4 +118,17 @@ func (c *PaymentUseCase) PayTicket(ctx *gin.Context, auth *model.Auth, ticketID 
 	}
 
 	return payment, nil
+}
+
+func (c *PaymentUseCase) GetPaymentByID(ctx *gin.Context, userID, paymentID uuid.UUID) (*model.PaymentResponse, error) {
+	payment, err := c.PaymentRepository.FindByIDAndUserID(c.DB.WithContext(ctx), paymentID, userID)
+	if err != nil {
+		c.Log.Warnf("Failed to get payment by ID: %+v", err)
+		return nil, utils.Error(constants.ErrGetPaymentByID, http.StatusInternalServerError, err)
+	}
+	if payment == nil {
+		return nil, utils.Error(constants.ErrPaymentNotFound, http.StatusNotFound, nil)
+	}
+
+	return converter.PaymentToPaymentResponse(payment), nil
 }

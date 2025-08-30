@@ -47,3 +47,25 @@ func (c *PaymentController) PayTicket(ctx *gin.Context) {
 	res := utils.SuccessResponse(ctx, http.StatusOK, constants.TicketPaidPending, response)
 	ctx.JSON(res.StatusCode, res)
 }
+
+func (c *PaymentController) GetPaymentByID(ctx *gin.Context) {
+	id := ctx.Param("id")
+	uuidID, err := utils.ParseUUID(id)
+	if err != nil {
+		c.Log.Warnf("Invalid UUID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
+		return
+	}
+
+	auth := middleware.GetUser(ctx)
+
+	response, err := c.PaymentUseCase.GetPaymentByID(ctx, auth.UserID, uuidID)
+	if err != nil {
+		c.Log.Warnf("Failed to get payment by ID: %+v", err)
+		utils.HandleHTTPError(ctx, err)
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.PaymentFetched, response)
+	ctx.JSON(res.StatusCode, res)
+}
