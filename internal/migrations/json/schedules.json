@@ -6,9 +6,7 @@
     "showTime": "2025-08-29T19:00:00Z",
     "capacity": 100,
     "price": 50000,
-    "status": "Active",
-    "createdAt": "2025-08-28T12:00:00Z",
-    "updatedAt": "2025-08-28T12:00:00Z"
+    "status": "Active"
   },
   {
     "id": "7c2d8f6e-5678-4a12-bc34-abcdef987654",
@@ -17,9 +15,7 @@
     "showTime": "2025-08-29T21:00:00Z",
     "capacity": 120,
     "price": 60000,
-    "status": "Active",
-    "createdAt": "2025-08-28T12:05:00Z",
-    "updatedAt": "2025-08-28T12:05:00Z"
+    "status": "Active"
   },
   {
     "id": "8e3f9a7b-9abc-4d12-b678-fedcba654321",
@@ -28,9 +24,7 @@
     "showTime": "2025-08-30T18:30:00Z",
     "capacity": 90,
     "price": 45000,
-    "status": "Active",
-    "createdAt": "2025-08-28T12:10:00Z",
-    "updatedAt": "2025-08-28T12:10:00Z"
+    "status": "Active"
   },
   {
     "id": "9f4a1b8c-4567-4321-89ab-cdef01234567",
@@ -39,9 +33,7 @@
     "showTime": "2025-08-30T20:00:00Z",
     "capacity": 110,
     "price": 55000,
-    "status": "Active",
-    "createdAt": "2025-08-28T12:15:00Z",
-    "updatedAt": "2025-08-28T12:15:00Z"
+    "status": "Active"
   },
   {
     "id": "aa5b2c9d-aaaa-4f21-bbbb-ccccdddd1111",
@@ -50,9 +42,7 @@
     "showTime": "2025-08-31T19:00:00Z",
     "capacity": 150,
     "price": 70000,
-    "status": "Active",
-    "createdAt": "2025-08-28T12:20:00Z",
-    "updatedAt": "2025-08-28T12:20:00Z"
+    "status": "Active"
   },
   {
     "id": "bb6c3d0e-dead-4e32-beef-cafe12345678",
@@ -61,9 +51,7 @@
     "showTime": "2025-08-31T17:00:00Z",
     "capacity": 80,
     "price": 40000,
-    "status": "Active",
-    "createdAt": "2025-08-28T12:25:00Z",
-    "updatedAt": "2025-08-28T12:25:00Z"
+    "status": "Active"
   },
   {
     "id": "cc7d4e1f-feed-4f43-2025-b00c12345678",
@@ -72,9 +60,7 @@
     "showTime": "2025-08-31T15:00:00Z",
     "capacity": 70,
     "price": 35000,
-    "status": "Active",
-    "createdAt": "2025-08-28T12:30:00Z",
-    "updatedAt": "2025-08-28T12:30:00Z"
+    "status": "Active"
   },
   {
     "id": "dd8e5f20-c0de-4a54-89ab-cdef98765432",
@@ -83,9 +69,7 @@
     "showTime": "2025-09-01T20:00:00Z",
     "capacity": 95,
     "price": 48000,
-    "status": "Active",
-    "createdAt": "2025-08-28T12:35:00Z",
-    "updatedAt": "2025-08-28T12:35:00Z"
+    "status": "Active"
   },
   {
     "id": "ee9f6a21-ff00-4b65-1122-334455667788",
@@ -94,9 +78,7 @@
     "showTime": "2025-09-01T14:00:00Z",
     "capacity": 85,
     "price": 42000,
-    "status": "Active",
-    "createdAt": "2025-08-28T12:40:00Z",
-    "updatedAt": "2025-08-28T12:40:00Z"
+    "status": "Active"
   },
   {
     "id": "ff0a7b32-ab12-4c76-cd34-ef567890abcd",
@@ -105,8 +87,6 @@
     "showTime": "2025-09-01T21:00:00Z",
     "capacity": 100,
     "price": 55000,
-    "status": "Active",
-    "createdAt": "2025-08-28T12:45:00Z",
-    "updatedAt": "2025-08-28T12:45:00Z"
+    "status": "Active"
   }
 ]
