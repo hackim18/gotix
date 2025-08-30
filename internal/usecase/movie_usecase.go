@@ -49,7 +49,7 @@ func (c *MovieUseCase) GetAll(ctx *gin.Context, request *model.GetAllMoviesReque
 	return converter.MoviesToMovieResponses(movies), total, nil
 }
 
-func (c *MovieUseCase) GetByID(ctx *gin.Context, id string) (*model.MovieResponse, error) {
+func (c *MovieUseCase) GetByID(ctx *gin.Context, id uuid.UUID) (*model.MovieResponse, error) {
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 
@@ -130,7 +130,7 @@ func (c *MovieUseCase) Update(ctx *gin.Context, id uuid.UUID, request *model.Mov
 	return converter.MovieToMovieResponse(movie), nil
 }
 
-func (c *MovieUseCase) Delete(ctx *gin.Context, id string) (uuid.UUID, error) {
+func (c *MovieUseCase) Delete(ctx *gin.Context, id uuid.UUID) (uuid.UUID, error) {
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 

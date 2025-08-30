@@ -75,21 +75,22 @@ func (c *ScheduleController) GetSchedules(ctx *gin.Context) {
 }
 
 func (c *ScheduleController) GetScheduleByID(ctx *gin.Context) {
-	scheduleID, err := uuid.Parse(ctx.Param("id"))
+	id := ctx.Param("id")
+	uuidID, err := utils.ParseUUID(id)
 	if err != nil {
-		c.Log.Warnf("Invalid schedule ID: %+v", err)
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidID, http.StatusBadRequest, err))
+		c.Log.Warnf("Invalid UUID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
 		return
 	}
 
-	schedule, err := c.ScheduleUseCase.GetScheduleByID(ctx, scheduleID)
+	schedule, err := c.ScheduleUseCase.GetScheduleByID(ctx, uuidID)
 	if err != nil {
 		c.Log.Warnf("Failed to get schedule by ID: %+v", err)
 		utils.HandleHTTPError(ctx, utils.Error(constants.ErrGetScheduleByID, http.StatusInternalServerError, err))
 		return
 	}
 	if schedule == nil {
-		c.Log.Infof("Schedule not found with ID: %s", scheduleID)
+		c.Log.Infof("Schedule not found with ID: %s", uuidID)
 		utils.HandleHTTPError(ctx, utils.Error(constants.ErrScheduleNotFound, http.StatusNotFound, nil))
 		return
 	}
@@ -126,12 +127,13 @@ func (c *ScheduleController) CreateSchedule(ctx *gin.Context) {
 
 func (c *ScheduleController) UpdateSchedule(ctx *gin.Context) {
 	id := ctx.Param("id")
-	uuidID, err := uuid.Parse(id)
+	uuidID, err := utils.ParseUUID(id)
 	if err != nil {
-		c.Log.Warnf("Invalid UUID format for movie ID: %s", id)
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrMovieNotFound, http.StatusBadRequest, err))
+		c.Log.Warnf("Invalid UUID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
 		return
 	}
+	
 	request := new(model.ScheduleRequest)
 	if err := ctx.ShouldBindJSON(request); err != nil {
 		c.Log.Warnf("Failed to bind request body: %+v", err)
@@ -164,10 +166,10 @@ func (c *ScheduleController) UpdateSchedule(ctx *gin.Context) {
 
 func (c *ScheduleController) DeleteSchedule(ctx *gin.Context) {
 	id := ctx.Param("id")
-	uuidID, err := uuid.Parse(id)
+	uuidID, err := utils.ParseUUID(id)
 	if err != nil {
-		c.Log.Warnf("Invalid UUID format for schedule ID: %s", id)
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidID, http.StatusBadRequest, err))
+		c.Log.Warnf("Invalid UUID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
 		return
 	}
 

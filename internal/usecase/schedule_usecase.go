@@ -80,7 +80,7 @@ func (c *ScheduleUseCase) CreateSchedule(ctx *gin.Context, request *model.Schedu
 		Status:     entity.StatusActive,
 	}
 
-	movie, err := c.MovieUseCase.GetByID(ctx, request.MovieID.String())
+	movie, err := c.MovieUseCase.GetByID(ctx, request.MovieID)
 	if err != nil {
 		c.Log.Warnf("Failed to get movie by ID: %+v", err)
 		return nil, utils.Error(constants.ErrGetMovies, http.StatusInternalServerError, err)
@@ -126,7 +126,7 @@ func (c *ScheduleUseCase) UpdateSchedule(ctx *gin.Context, id uuid.UUID, request
 		return nil, utils.Error(constants.ErrGetScheduleByID, http.StatusInternalServerError, err)
 	}
 
-	movie, err := c.MovieUseCase.GetByID(ctx, request.MovieID.String())
+	movie, err := c.MovieUseCase.GetByID(ctx, request.MovieID)
 	if err != nil {
 		c.Log.Warnf("Failed to get movie by ID: %+v", err)
 		return nil, utils.Error(constants.ErrGetMovies, http.StatusInternalServerError, err)

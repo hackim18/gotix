@@ -60,8 +60,14 @@ func (c *MovieController) GetAll(ctx *gin.Context) {
 
 func (c *MovieController) GetByID(ctx *gin.Context) {
 	id := ctx.Param("id")
+	uuidID, err := utils.ParseUUID(id)
+	if err != nil {
+		c.Log.Warnf("Invalid UUID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
+		return
+	}
 
-	response, err := c.MovieUseCase.GetByID(ctx, id)
+	response, err := c.MovieUseCase.GetByID(ctx, uuidID)
 	if err != nil {
 		c.Log.Warnf("Failed to get movie by ID: %+v", err)
 		utils.HandleHTTPError(ctx, utils.Error(constants.ErrGetMovieByID, http.StatusInternalServerError, err))
@@ -105,10 +111,10 @@ func (c *MovieController) Create(ctx *gin.Context) {
 
 func (c *MovieController) Update(ctx *gin.Context) {
 	id := ctx.Param("id")
-	uuidID, err := uuid.Parse(id)
+	uuidID, err := utils.ParseUUID(id)
 	if err != nil {
-		c.Log.Warnf("Invalid UUID format for movie ID: %s", id)
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrMovieNotFound, http.StatusBadRequest, err))
+		c.Log.Warnf("Invalid UUID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
 		return
 	}
 	request := new(model.MovieRequest)
@@ -142,15 +148,22 @@ func (c *MovieController) Update(ctx *gin.Context) {
 }
 
 func (c *MovieController) Delete(ctx *gin.Context) {
-	idStr := ctx.Param("id")
-	deletedID, err := c.MovieUseCase.Delete(ctx, idStr)
+	id := ctx.Param("id")
+	uuidID, err := utils.ParseUUID(id)
+	if err != nil {
+		c.Log.Warnf("Invalid UUID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
+		return
+	}
+
+	deletedID, err := c.MovieUseCase.Delete(ctx, uuidID)
 	if err != nil {
 		c.Log.Warnf("Failed to delete movie: %+v", err)
 		utils.HandleHTTPError(ctx, err)
 		return
 	}
 	if deletedID == uuid.Nil {
-		c.Log.Infof("Movie not found with ID: %s", idStr)
+		c.Log.Infof("Movie not found with ID: %s", uuidID)
 		utils.HandleHTTPError(ctx, utils.Error(constants.ErrMovieNotFound, http.StatusNotFound, nil))
 		return
 	}

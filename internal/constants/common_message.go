@@ -11,4 +11,5 @@ const (
 	InternalServerError      = "Internal server error"
 	TooManyRequests          = "Too many requests, please try again later"
 	Unauthorized             = "Unauthorized access"
+	ErrInvalidIDFormat       = "Invalid ID format"
 )
