@@ -86,3 +86,35 @@ func (r *ScheduleRepository) IncreaseOrDecreaseCapacity(tx *gorm.DB, id uuid.UUI
 
 	return nil
 }
+
+func (r *ScheduleRepository) GetScheduleReport(tx *gorm.DB, scheduleID uuid.UUID) (*model.ScheduleReportResponse, error) {
+	var report model.ScheduleReportResponse
+
+	err := tx.Model(&entity.Schedule{}).
+		Select(`
+        schedules.id as schedule_id,
+        movies.title as movie_title,
+        schedules.studio_name,
+        schedules.show_time,
+        schedules.capacity,
+        COUNT(tickets.id) as ticket_sold,
+        COALESCE(SUM(CASE WHEN payments.status = ? THEN payments.amount END), 0) as total_revenue
+    `, entity.PaymentSuccess).
+		Joins("JOIN movies ON schedules.movie_id = movies.id").
+		Joins("LEFT JOIN tickets ON tickets.schedule_id = schedules.id").
+		Joins("LEFT JOIN payments ON payments.ticket_id = tickets.id").
+		Where("schedules.id = ?", scheduleID).
+		Group("schedules.id, movies.title, schedules.studio_name, schedules.show_time, schedules.capacity").
+		Scan(&report).Error
+
+	if err != nil {
+		r.Log.Warnf("Failed to get schedule report: %+v", err)
+		return nil, err
+	}
+
+	if report.ScheduleID == uuid.Nil {
+		return nil, nil
+	}
+
+	return &report, nil
+}

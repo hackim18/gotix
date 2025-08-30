@@ -1,6 +1,7 @@
 package usecase
 
 import (
+	"fmt"
 	"gotix/internal/constants"
 	"gotix/internal/entity"
 	"gotix/internal/model"
@@ -189,4 +190,27 @@ func (c *ScheduleUseCase) DeleteSchedule(ctx *gin.Context, id uuid.UUID) (uuid.U
 	}
 
 	return schedule.ID, nil
+}
+
+func (c *ScheduleUseCase) GetScheduleReport(ctx *gin.Context, scheduleID uuid.UUID) (*model.ScheduleReportResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	scheduleReport, err := c.ScheduleRepository.GetScheduleReport(tx, scheduleID)
+	if err != nil {
+		c.Log.Warnf("Failed to get schedule report: %+v", err)
+		return nil, utils.Error(constants.ErrGetScheduleReport, http.StatusInternalServerError, err)
+	}
+	if scheduleReport == nil {
+		return nil, utils.Error(constants.ErrScheduleNotFound, http.StatusNotFound, nil)
+	}
+
+	if scheduleReport.Capacity > 0 {
+		rate := float64(scheduleReport.TicketSold) / float64(scheduleReport.Capacity) * 100
+		scheduleReport.OccupancyRate = fmt.Sprintf("%.0f%%", rate)
+	} else {
+		scheduleReport.OccupancyRate = "0%"
+	}
+
+	return scheduleReport, nil
 }

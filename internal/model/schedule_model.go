@@ -34,3 +34,14 @@ type ScheduleRequest struct {
 	Capacity   int       `json:"capacity" validate:"required,min=1"`
 	Price      float64   `json:"price" validate:"required,gt=0"`
 }
+
+type ScheduleReportResponse struct {
+	ScheduleID    uuid.UUID `json:"schedule_id"`
+	MovieTitle    string    `json:"movie_title"`
+	StudioName    string    `json:"studio_name"`
+	ShowTime      time.Time `json:"show_time"`
+	TicketSold    int       `json:"tickets_sold"`
+	TotalRevenue  float64   `json:"total_revenue"`
+	Capacity      int       `json:"capacity"`
+	OccupancyRate string    `json:"occupancy_rate"`
+}
