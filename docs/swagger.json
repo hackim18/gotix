@@ -1,0 +1,2127 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Gotix API",
+    "version": "1.0.0",
+    "description": "API documentation for the Gotix movie ticket booking system."
+  },
+  "servers": [
+    {
+      "url": "/api",
+      "description": "Base API URL"
+    }
+  ],
+  "paths": {
+    "/v1/users/register": {
+      "post": {
+        "summary": "Register a new user",
+        "operationId": "register",
+        "tags": ["users"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User registered successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/login": {
+      "post": {
+        "summary": "User login",
+        "operationId": "login",
+        "tags": ["users"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserLoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User logged in successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/refresh-token": {
+      "post": {
+        "summary": "Refresh access token",
+        "operationId": "refresh-token",
+        "tags": ["users"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token refreshed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/profile": {
+      "get": {
+        "summary": "Get user profile",
+        "operationId": "profile",
+        "tags": ["users"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User profile retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/password": {
+      "put": {
+        "summary": "Change user password",
+        "operationId": "password",
+        "tags": ["users"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password changed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/movies": {
+      "get": {
+        "summary": "Get all movies",
+        "operationId": "getAllMovies",
+        "tags": ["movies"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Number of items per page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of movies retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieListResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new movie",
+        "operationId": "createMovie",
+        "tags": ["movies"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovieCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Movie created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (Admin access required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/movies/{id}": {
+      "get": {
+        "summary": "Get movie by ID",
+        "operationId": "getMovieByID",
+        "tags": ["movies"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the movie to retrieve",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Movie retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieSuccessResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Movie not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update an existing movie",
+        "operationId": "updateMovie",
+        "tags": ["movies"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the movie to update",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MovieUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Movie updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovieSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (Admin access required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Movie not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a movie",
+        "operationId": "deleteMovie",
+        "tags": ["movies"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the movie to delete",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Movie deleted successfully (No Content)"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (Admin access required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Movie not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/schedules": {
+      "get": {
+        "summary": "Get all schedules",
+        "operationId": "getAllSchedules",
+        "tags": ["schedules"],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Number of items per page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "movie_id",
+            "in": "query",
+            "description": "Filter schedules by Movie ID",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Filter schedules by date (YYYY-MM-DD)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2023-10-27"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of schedules retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new schedule",
+        "operationId": "createSchedule",
+        "tags": ["schedules"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Schedule created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (Admin access required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/schedules/{id}": {
+      "get": {
+        "summary": "Get schedule by ID",
+        "operationId": "getScheduleByID",
+        "tags": ["schedules"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the schedule to retrieve",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Schedule retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleSuccessResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Schedule not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update an existing schedule",
+        "operationId": "updateSchedule",
+        "tags": ["schedules"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the schedule to update",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Schedule updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (Admin access required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Schedule not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a schedule",
+        "operationId": "deleteSchedule",
+        "tags": ["schedules"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the schedule to delete",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Schedule deleted successfully (No Content)"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (Admin access required)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Schedule not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tickets": {
+      "get": {
+        "summary": "Get all tickets",
+        "operationId": "getAllTickets",
+        "tags": ["tickets"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number for pagination",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Number of items per page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "description": "Filter tickets by User ID (Admin only)",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "schedule_id",
+            "in": "query",
+            "description": "Filter tickets by Schedule ID",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter tickets by status",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/TicketStatus"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of tickets retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (Admin access required for user_id filter)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new ticket",
+        "operationId": "createTicket",
+        "tags": ["tickets"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ticket created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Schedule or Seat not found/available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict (e.g., seat already booked)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tickets/{id}": {
+      "get": {
+        "summary": "Get ticket by ID",
+        "operationId": "getTicketByID",
+        "tags": ["tickets"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the ticket to retrieve",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ticket retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketSuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (Not the ticket owner or admin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Cancel a ticket",
+        "operationId": "cancelTicket",
+        "tags": ["tickets"],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "ID of the ticket to cancel",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ticket cancelled successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericSuccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request (e.g., ticket already used/cancelled)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden (Not the ticket owner or admin)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ticket not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "WebResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Status of the response (e.g., 'success', 'error')",
+            "enum": ["success", "error"]
+          },
+          "statusCode": {
+            "type": "integer",
+            "description": "HTTP status code"
+          },
+          "message": {
+            "type": "string",
+            "description": "A human-readable message"
+          },
+          "data": {
+            "type": "object",
+            "nullable": true,
+            "description": "The actual response data (can be any type)"
+          },
+          "paging": {
+            "type": "object",
+            "nullable": true,
+            "description": "Pagination metadata for list responses"
+          },
+          "requestID": {
+            "type": "string",
+            "description": "Unique identifier for the request"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp of the response"
+          },
+          "path": {
+            "type": "string",
+            "description": "The request path"
+          },
+          "documentationURL": {
+            "type": "string",
+            "format": "url",
+            "description": "URL to relevant documentation"
+          }
+        },
+        "required": ["status", "statusCode", "message", "requestID", "timestamp", "path", "documentationURL"]
+      },
+      "GenericSuccessResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WebResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["success"]
+              },
+              "data": {
+                "type": "object",
+                "nullable": true,
+                "description": "Generic success data, can be empty or a simple object"
+              }
+            }
+          }
+        ]
+      },
+      "UserSuccessResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WebResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["success"]
+              },
+              "data": {
+                "$ref": "#/components/schemas/UserResponse"
+              }
+            }
+          }
+        ]
+      },
+      "MovieSuccessResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WebResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["success"]
+              },
+              "data": {
+                "$ref": "#/components/schemas/MovieResponse"
+              }
+            }
+          }
+        ]
+      },
+      "MovieListResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WebResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["success"]
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MovieResponse"
+                },
+                "description": "List of movies"
+              },
+              "paging": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer",
+                    "description": "Current page number"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "description": "Number of items per page"
+                  },
+                  "total_elements": {
+                    "type": "integer",
+                    "description": "Total number of elements across all pages"
+                  },
+                  "total_pages": {
+                    "type": "integer",
+                    "description": "Total number of pages"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ErrorResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WebResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["error"]
+              },
+              "data": {
+                "type": "object",
+                "nullable": true,
+                "description": "Error details, if any"
+              }
+            }
+          }
+        ]
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "User ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "User's full name"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "User's email address"
+          },
+          "access_token": {
+            "type": "string",
+            "description": "JWT access token"
+          },
+          "expires_in": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Access token expiration time in seconds"
+          },
+          "refresh_token": {
+            "type": "string",
+            "description": "JWT refresh token"
+          },
+          "refresh_expires_in": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Refresh token expiration time in seconds"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the user was created"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the user was last updated"
+          }
+        }
+      },
+      "MovieRating": {
+        "type": "string",
+        "description": "Movie content rating",
+        "enum": ["G", "PG", "PG-13", "R", "NC-17"]
+      },
+      "MovieResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Movie ID"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title of the movie",
+            "example": "The Matrix"
+          },
+          "description": {
+            "type": "string",
+            "description": "Brief description of the movie",
+            "example": "A computer hacker learns from mysterious rebels about the true nature of his reality and his role in the war against its controllers."
+          },
+          "duration": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Duration of the movie in minutes",
+            "example": 136
+          },
+          "artist": {
+            "type": "string",
+            "description": "Main artist/director of the movie",
+            "example": "Lana Wachowski, Lilly Wachowski"
+          },
+          "genre": {
+            "type": "string",
+            "description": "Genre of the movie",
+            "example": "Sci-Fi, Action"
+          },
+          "image": {
+            "type": "string",
+            "format": "url",
+            "description": "URL to the movie poster image",
+            "example": "https://example.com/matrix_poster.jpg"
+          },
+          "trailer": {
+            "type": "string",
+            "format": "url",
+            "description": "URL to the movie trailer",
+            "example": "https://youtube.com/watch?v=vKQi3bBA1y8"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/MovieRating"
+          },
+          "show_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Date when the movie is available for showing (YYYY-MM-DD)",
+            "example": "1999-03-31"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the movie record was created"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the movie record was last updated"
+          }
+        }
+      },
+      "MovieCreateRequest": {
+        "type": "object",
+        "required": ["title", "description", "duration", "artist", "genre", "image", "trailer", "rating", "show_date"],
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the movie",
+            "example": "The Matrix"
+          },
+          "description": {
+            "type": "string",
+            "description": "Brief description of the movie",
+            "example": "A computer hacker learns from mysterious rebels about the true nature of his reality and his role in the war against its controllers."
+          },
+          "duration": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Duration of the movie in minutes",
+            "example": 136
+          },
+          "artist": {
+            "type": "string",
+            "description": "Main artist/director of the movie",
+            "example": "Lana Wachowski, Lilly Wachowski"
+          },
+          "genre": {
+            "type": "string",
+            "description": "Genre of the movie",
+            "example": "Sci-Fi, Action"
+          },
+          "image": {
+            "type": "string",
+            "format": "url",
+            "description": "URL to the movie poster image",
+            "example": "https://example.com/matrix_poster.jpg"
+          },
+          "trailer": {
+            "type": "string",
+            "format": "url",
+            "description": "URL to the movie trailer",
+            "example": "https://youtube.com/watch?v=vKQi3bBA1y8"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/MovieRating"
+          },
+          "show_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Date when the movie is available for showing (YYYY-MM-DD)",
+            "example": "1999-03-31"
+          }
+        }
+      },
+      "MovieUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the movie",
+            "example": "The Matrix Reloaded"
+          },
+          "description": {
+            "type": "string",
+            "description": "Brief description of the movie",
+            "example": "Six months after the events of The Matrix, Neo and the rebel leaders learn that the machines are digging towards Zion."
+          },
+          "duration": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Duration of the movie in minutes",
+            "example": 138
+          },
+          "artist": {
+            "type": "string",
+            "description": "Main artist/director of the movie",
+            "example": "Lana Wachowski, Lilly Wachowski"
+          },
+          "genre": {
+            "type": "string",
+            "description": "Genre of the movie",
+            "example": "Sci-Fi, Action"
+          },
+          "image": {
+            "type": "string",
+            "format": "url",
+            "description": "URL to the movie poster image",
+            "example": "https://example.com/matrix_reloaded_poster.jpg"
+          },
+          "trailer": {
+            "type": "string",
+            "format": "url",
+            "description": "URL to the movie trailer",
+            "example": "https://youtube.com/watch?v=NYxQ4202138"
+          },
+          "rating": {
+            "$ref": "#/components/schemas/MovieRating"
+          },
+          "show_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Date when the movie is available for showing (YYYY-MM-DD)",
+            "example": "2003-05-07"
+          }
+        }
+      },
+      "UserRegisterRequest": {
+        "type": "object",
+        "required": ["email", "password", "name"],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "User's email address",
+            "example": "john.doe@example.com"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "description": "User's password (minimum 8 characters)",
+            "example": "password123"
+          },
+          "name": {
+            "type": "string",
+            "description": "User's full name",
+            "example": "John Doe"
+          }
+        }
+      },
+      "UserLoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "User's email address",
+            "example": "john.doe@example.com"
+          },
+          "password": {
+            "type": "string",
+            "description": "User's password",
+            "example": "password123"
+          }
+        }
+      },
+      "RefreshTokenRequest": {
+        "type": "object",
+        "required": ["refresh_token"],
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "description": "The refresh token obtained during login",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          }
+        }
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "required": ["old_password", "new_password", "confirm_password"],
+        "properties": {
+          "old_password": {
+            "type": "string",
+            "description": "Current user password",
+            "example": "oldpassword123"
+          },
+          "new_password": {
+            "type": "string",
+            "minLength": 8,
+            "description": "New password (minimum 8 characters)",
+            "example": "newpassword456"
+          },
+          "confirm_password": {
+            "type": "string",
+            "description": "Confirmation of the new password (must match new_password)",
+            "example": "newpassword456"
+          }
+        }
+      },
+      "ScheduleStatus": {
+        "type": "string",
+        "description": "Status of a movie schedule",
+        "enum": ["Active", "Ongoing", "Finished"]
+      },
+      "ScheduleResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Schedule ID"
+          },
+          "movie_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the associated movie"
+          },
+          "studio_name": {
+            "type": "string",
+            "description": "Name of the studio/cinema hall",
+            "example": "Studio 1"
+          },
+          "show_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date and time of the show",
+            "example": "2023-10-27T14:00:00Z"
+          },
+          "capacity": {
+            "type": "integer",
+            "description": "Total seating capacity for the schedule",
+            "example": 100
+          },
+          "price": {
+            "type": "number",
+            "format": "float",
+            "description": "Ticket price for this schedule",
+            "example": 50000.00
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScheduleStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the schedule record was created"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the schedule record was last updated"
+          }
+        }
+      },
+      "ScheduleRequest": {
+        "type": "object",
+        "required": ["movie_id", "studio_name", "show_time", "capacity", "price"],
+        "properties": {
+          "movie_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the movie for this schedule",
+            "example": "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+          },
+          "studio_name": {
+            "type": "string",
+            "description": "Name of the studio/cinema hall",
+            "example": "Studio 1"
+          },
+          "show_time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date and time of the show",
+            "example": "2023-10-27T14:00:00Z"
+          },
+          "capacity": {
+            "type": "integer",
+            "description": "Total seating capacity for the schedule",
+            "minimum": 1,
+            "example": 100
+          },
+          "price": {
+            "type": "number",
+            "format": "float",
+            "description": "Ticket price for this schedule",
+            "minimum": 0.01,
+            "example": 50000.00
+          }
+        }
+      },
+      "ScheduleSuccessResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WebResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["success"]
+              },
+              "data": {
+                "$ref": "#/components/schemas/ScheduleResponse"
+              }
+            }
+          }
+        ]
+      },
+      "ScheduleListResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WebResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["success"]
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                },
+                "description": "List of schedules"
+              },
+              "paging": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer",
+                    "description": "Current page number"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "description": "Number of items per page"
+                  },
+                  "total_elements": {
+                    "type": "integer",
+                    "description": "Total number of elements across all pages"
+                  },
+                  "total_pages": {
+                    "type": "integer",
+                    "description": "Total number of pages"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "TicketStatus": {
+        "type": "string",
+        "description": "Status of a movie ticket",
+        "enum": ["Booked", "Paid", "Cancelled", "Used"]
+      },
+      "TicketResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Ticket ID"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the user who booked the ticket"
+          },
+          "schedule_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the associated schedule"
+          },
+          "seat_number": {
+            "type": "string",
+            "description": "Seat number for the ticket",
+            "example": "A10"
+          },
+          "booking_code": {
+            "type": "string",
+            "description": "Unique booking code for the ticket",
+            "example": "GOTIX-XYZ-123"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TicketStatus"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the ticket was created"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the ticket was last updated"
+          }
+        }
+      },
+      "TicketRequest": {
+        "type": "object",
+        "required": ["schedule_id", "seat_number"],
+        "properties": {
+          "schedule_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the schedule for which the ticket is booked",
+            "example": "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+          },
+          "seat_number": {
+            "type": "string",
+            "description": "Seat number to book",
+            "example": "A10"
+          }
+        }
+      },
+      "TicketSuccessResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WebResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["success"]
+              },
+              "data": {
+                "$ref": "#/components/schemas/TicketResponse"
+              }
+            }
+          }
+        ]
+      },
+      "TicketListResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WebResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["success"]
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TicketResponse"
+                },
+                "description": "List of tickets"
+              },
+              "paging": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer",
+                    "description": "Current page number"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "description": "Number of items per page"
+                  },
+                  "total_elements": {
+                    "type": "integer",
+                    "description": "Total number of elements across all pages"
+                  },
+                  "total_pages": {
+                    "type": "integer",
+                    "description": "Total number of pages"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT Authorization header using the Bearer scheme. Example: 'Authorization: Bearer {token}'"
+      }
+    }
+  }
+}
