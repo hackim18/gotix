@@ -41,3 +41,20 @@ func ScheduleToScheduleResponse(schedule *entity.Schedule) *model.ScheduleRespon
 		Movie:      *MovieToMovieResponse(&schedule.Movie),
 	}
 }
+
+func CreateScheduleToScheduleResponse(schedule *entity.Schedule) *model.ScheduleResponse {
+	if schedule == nil {
+		return nil
+	}
+	return &model.ScheduleResponse{
+		ID:         schedule.ID,
+		MovieID:    schedule.MovieID,
+		StudioName: schedule.StudioName,
+		ShowTime:   schedule.ShowTime,
+		Capacity:   schedule.Capacity,
+		Price:      schedule.Price,
+		Status:     schedule.Status,
+		CreatedAt:  schedule.CreatedAt,
+		UpdatedAt:  schedule.UpdatedAt,
+	}
+}

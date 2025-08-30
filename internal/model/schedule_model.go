@@ -24,7 +24,7 @@ type ScheduleResponse struct {
 	Status     entity.ScheduleStatus `json:"status"`
 	CreatedAt  time.Time             `json:"created_at"`
 	UpdatedAt  time.Time             `json:"updated_at"`
-	Movie      MovieResponse         `json:"movie"`
+	Movie      MovieResponse         `json:"-"`
 }
 
 type ScheduleRequest struct {

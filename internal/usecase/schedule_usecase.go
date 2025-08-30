@@ -56,16 +56,16 @@ func (c *ScheduleUseCase) GetScheduleByID(ctx *gin.Context, id uuid.UUID) (*mode
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 
-	movie := new(entity.Schedule)
-	if err := c.ScheduleRepository.FindById(tx, movie, id, "Movie"); err != nil {
+	schedule := new(entity.Schedule)
+	if err := c.ScheduleRepository.FindById(tx, schedule, id, "Movie"); err != nil {
 		if err == gorm.ErrRecordNotFound {
-			return nil, nil
+			return nil, utils.Error(constants.ErrScheduleNotFound, http.StatusNotFound, nil)
 		}
 		c.Log.Warnf("Failed to get schedule by ID: %+v", err)
 		return nil, utils.Error(constants.ErrGetScheduleByID, http.StatusInternalServerError, err)
 	}
 
-	return converter.ScheduleToScheduleResponse(movie), nil
+	return converter.ScheduleToScheduleResponse(schedule), nil
 }
 
 func (c *ScheduleUseCase) CreateSchedule(ctx *gin.Context, request *model.ScheduleRequest) (*model.ScheduleResponse, error) {
