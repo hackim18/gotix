@@ -28,7 +28,14 @@ func NewSeatController(seatUseCase *usecase.SeatUseCase, log *logrus.Logger, val
 
 func (c *SeatController) GetSeatsByScheduleID(ctx *gin.Context) {
 	id := ctx.Param("id")
-	seats, err := c.SeatUseCase.GetSeatsByScheduleID(ctx, id)
+	uuidID, err := utils.ParseUUID(id)
+	if err != nil {
+		c.Log.Warnf("Invalid UUID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
+		return
+	}
+
+	seats, err := c.SeatUseCase.GetSeatsByScheduleID(ctx, uuidID)
 	if err != nil {
 		c.Log.Warnf("Failed to get seats by schedule id: %+v", err)
 		utils.HandleHTTPError(ctx, err)
@@ -55,7 +62,14 @@ func (c *SeatController) GenerateSeats(ctx *gin.Context) {
 		return
 	}
 
-	response, err := c.SeatUseCase.GenerateSeats(ctx, id, request)
+	uuidID, err := utils.ParseUUID(id)
+	if err != nil {
+		c.Log.Warnf("Invalid UUID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
+		return
+	}
+
+	response, err := c.SeatUseCase.GenerateSeats(ctx, uuidID, request)
 	if err != nil {
 		c.Log.Warnf("Failed to generate seats: %+v", err)
 		utils.HandleHTTPError(ctx, err)
@@ -68,7 +82,14 @@ func (c *SeatController) GenerateSeats(ctx *gin.Context) {
 
 func (c *SeatController) DeleteSeatsByScheduleID(ctx *gin.Context) {
 	id := ctx.Param("id")
-	err := c.SeatUseCase.DeleteSeatsByScheduleID(ctx, id)
+	uuidID, err := utils.ParseUUID(id)
+	if err != nil {
+		c.Log.Warnf("Invalid UUID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
+		return
+	}
+
+	err = c.SeatUseCase.DeleteSeatsByScheduleID(ctx, uuidID)
 	if err != nil {
 		c.Log.Warnf("Failed to delete seats by schedule id: %+v", err)
 		utils.HandleHTTPError(ctx, err)

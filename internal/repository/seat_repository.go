@@ -19,7 +19,7 @@ func NewSeatRepository(log *logrus.Logger) *SeatRepository {
 	}
 }
 
-func (r *SeatRepository) GetSeatsByScheduleID(tx *gorm.DB, scheduleID string) ([]entity.Seat, error) {
+func (r *SeatRepository) GetSeatsByScheduleID(tx *gorm.DB, scheduleID uuid.UUID) ([]entity.Seat, error) {
 	var seats []entity.Seat
 
 	if err := tx.Model(&entity.Seat{}).
@@ -48,7 +48,7 @@ func (r *SeatRepository) CreateSeats(tx *gorm.DB, seats []*entity.Seat) error {
 	return nil
 }
 
-func (r *SeatRepository) DeleteByScheduleID(tx *gorm.DB, scheduleID string) error {
+func (r *SeatRepository) DeleteByScheduleID(tx *gorm.DB, scheduleID uuid.UUID) error {
 	if err := tx.Where("schedule_id = ?", scheduleID).Delete(&entity.Seat{}).Error; err != nil {
 		r.Log.Warnf("Failed to delete seats by schedule id: %+v", err)
 		return err

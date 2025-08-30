@@ -23,7 +23,7 @@ type GenerateSeatsRequest struct {
 
 type Seat struct {
 	ID         uuid.UUID `gorm:"type:uuid;default:uuid_generate_v4();primaryKey" json:"id"`
-	ScheduleID string    `gorm:"type:uuid;not null" json:"schedule_id"`
+	ScheduleID uuid.UUID `gorm:"type:uuid;not null" json:"schedule_id"`
 	SeatNumber string    `gorm:"type:varchar(10);not null" json:"seat_number"`
 	IsBooked   bool      `gorm:"type:boolean;default:false" json:"is_booked"`
 	CreatedAt  time.Time `gorm:"autoCreateTime" json:"created_at"`

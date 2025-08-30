@@ -36,7 +36,7 @@ func NewSeatUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Validat
 	}
 }
 
-func (c *SeatUseCase) GetSeatsByScheduleID(ctx *gin.Context, scheduleID string) ([]model.SeatResponse, error) {
+func (c *SeatUseCase) GetSeatsByScheduleID(ctx *gin.Context, scheduleID uuid.UUID) ([]model.SeatResponse, error) {
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 
@@ -52,7 +52,7 @@ func (c *SeatUseCase) GetSeatsByScheduleID(ctx *gin.Context, scheduleID string) 
 	return converter.SeatsToSeatResponses(seats), nil
 }
 
-func (c *SeatUseCase) GenerateSeats(ctx *gin.Context, scheduleID string, request *model.GenerateSeatsRequest) ([]model.SeatResponse, error) {
+func (c *SeatUseCase) GenerateSeats(ctx *gin.Context, scheduleID uuid.UUID, request *model.GenerateSeatsRequest) ([]model.SeatResponse, error) {
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 
@@ -88,7 +88,7 @@ func (c *SeatUseCase) GenerateSeats(ctx *gin.Context, scheduleID string, request
 		return nil, utils.Error(constants.ErrCreateSeats, http.StatusInternalServerError, err)
 	}
 
-	err = c.ScheduleRepository.UpdateCapacity(tx, uuid.MustParse(scheduleID), len(entitySeats))
+	err = c.ScheduleRepository.UpdateCapacity(tx, scheduleID, len(entitySeats))
 	if err != nil {
 		c.Log.Warnf("Failed to update schedule capacity: %+v", err)
 		return nil, utils.Error(constants.ErrUpdateSchedule, http.StatusInternalServerError, err)
@@ -108,7 +108,7 @@ func (c *SeatUseCase) GenerateSeats(ctx *gin.Context, scheduleID string, request
 	return converter.SeatsToSeatResponses(seats), nil
 }
 
-func (c *SeatUseCase) DeleteSeatsByScheduleID(ctx *gin.Context, scheduleID string) error {
+func (c *SeatUseCase) DeleteSeatsByScheduleID(ctx *gin.Context, scheduleID uuid.UUID) error {
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 
@@ -117,7 +117,7 @@ func (c *SeatUseCase) DeleteSeatsByScheduleID(ctx *gin.Context, scheduleID strin
 		return utils.Error(constants.ErrDeleteSeats, http.StatusInternalServerError, err)
 	}
 
-	if err := c.ScheduleRepository.UpdateCapacity(tx, uuid.MustParse(scheduleID), 0); err != nil {
+	if err := c.ScheduleRepository.UpdateCapacity(tx, scheduleID, 0); err != nil {
 		c.Log.Warnf("Failed to update schedule capacity: %+v", err)
 		return utils.Error(constants.ErrUpdateSchedule, http.StatusInternalServerError, err)
 	}
