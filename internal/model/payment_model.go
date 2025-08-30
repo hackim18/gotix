@@ -12,13 +12,14 @@ type PaymentResponse struct {
 	TicketID      uuid.UUID            `json:"ticket_id"`
 	Amount        float64              `json:"amount"`
 	PaymentMethod string               `json:"payment_method"`
+	PaymentURL    string               `json:"payment_url,omitempty"`
 	Status        entity.PaymentStatus `json:"status"`
 	TransactionID *string              `json:"transaction_id,omitempty"`
 	PaidAt        *time.Time           `json:"paid_at,omitempty"`
 	CreatedAt     time.Time            `json:"created_at"`
 	UpdatedAt     time.Time            `json:"updated_at"`
 
-	Ticket TicketResponse `json:"ticket"`
+	Ticket TicketResponse `json:"-"`
 }
 
 type TransactionResponse struct {

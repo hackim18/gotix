@@ -21,6 +21,7 @@ type Payment struct {
 	TicketID      uuid.UUID     `gorm:"type:char(36);not null" json:"ticketId"`
 	Amount        float64       `gorm:"type:decimal(10,2);not null" json:"amount"`
 	PaymentMethod string        `gorm:"type:varchar(50);not null" json:"paymentMethod"`
+	PaymentURL    string        `gorm:"type:text" json:"paymentUrl,omitempty"`
 	Status        PaymentStatus `gorm:"type:ENUM('pending','success','failed','expired');default:'pending';not null" json:"status"`
 	TransactionID *string       `gorm:"type:varchar(100);uniqueIndex" json:"transactionId,omitempty"`
 	PaidAt        *time.Time    `gorm:"type:datetime" json:"paidAt,omitempty"`
