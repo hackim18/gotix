@@ -39,7 +39,7 @@ func getDocumentationURL(ctx *gin.Context) string {
 	}
 
 	host := ctx.Request.Host
-	fullPath := strings.TrimPrefix(ctx.FullPath(), "/api/")
+	fullPath := strings.TrimPrefix(ctx.FullPath(), "/api/v1/")
 	pathSegments := strings.Split(fullPath, "/")
 
 	if len(pathSegments) == 1 && pathSegments[0] != "" {
