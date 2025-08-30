@@ -1,9 +1,13 @@
 package usecase
 
 import (
+	"gotix/internal/constants"
+	"gotix/internal/entity"
 	"gotix/internal/model"
 	"gotix/internal/model/converter"
 	"gotix/internal/repository"
+	"gotix/internal/utils"
+	"net/http"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
@@ -18,14 +22,16 @@ type TicketUseCase struct {
 	Log              *logrus.Logger
 	Validate         *validator.Validate
 	TicketRepository *repository.TicketRepository
+	SeatRepository   *repository.SeatRepository
 }
 
-func NewTicketUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Validate, ticketRepository *repository.TicketRepository) *TicketUseCase {
+func NewTicketUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Validate, ticketRepository *repository.TicketRepository, seatRepository *repository.SeatRepository) *TicketUseCase {
 	return &TicketUseCase{
 		DB:               db,
 		Log:              log,
 		Validate:         validate,
 		TicketRepository: ticketRepository,
+		SeatRepository:   seatRepository,
 	}
 }
 
@@ -36,10 +42,10 @@ func (c *TicketUseCase) GetAll(ctx *gin.Context, userID uuid.UUID, request *mode
 	tickets, total, err := c.TicketRepository.FindAllByUserIDWithPagination(tx, userID, request)
 	if err != nil {
 		c.Log.Warnf("Failed to get tickets: %+v", err)
-		return nil, 0, err
+		return nil, 0, utils.Error(constants.ErrGetTickets, http.StatusInternalServerError, err)
 	}
 	if len(tickets) == 0 {
-		return nil, 0, nil
+		return nil, 0, utils.Error(constants.ErrNoTicketsFound, http.StatusNotFound, nil)
 	}
 
 	return converter.TicketsToTicketResponses(tickets), total, nil
@@ -52,11 +58,51 @@ func (c *TicketUseCase) GetByID(ctx *gin.Context, userID, ticketID uuid.UUID) (*
 	ticket, err := c.TicketRepository.FindByIDAndUserID(tx, ticketID, userID)
 	if err != nil {
 		c.Log.Warnf("Failed to get ticket by id: %+v", err)
-		return nil, err
+		return nil, utils.Error(constants.ErrGetTicketByID, http.StatusInternalServerError, err)
 	}
 	if ticket == nil {
-		return nil, nil
+		return nil, utils.Error(constants.ErrTicketNotFound, http.StatusNotFound, nil)
 	}
 
 	return converter.TicketToTicketResponse(ticket), nil
+}
+
+func (c *TicketUseCase) Create(ctx *gin.Context, userID uuid.UUID, request *model.CreateTicketRequest) (uuid.UUID, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	exists, err := c.SeatRepository.CheckSeatExistsAndNotBooked(tx, request.SeatID)
+	if err != nil {
+		c.Log.Warnf("Failed to check seat exists and not booked: %+v", err)
+		return uuid.Nil, utils.Error(constants.ErrCreateTicket, http.StatusInternalServerError, err)
+	}
+	if !exists {
+		return uuid.Nil, utils.Error(constants.ErrSeatNotAvailable, http.StatusNotFound, nil)
+	}
+
+	ticket := &entity.Ticket{
+		ScheduleID: request.ScheduleID,
+		UserID:     userID,
+		SeatID:     request.SeatID,
+		Status:     entity.TicketReserved,
+	}
+
+	err = c.TicketRepository.Create(tx, ticket)
+	if err != nil {
+		c.Log.Warnf("Failed to create ticket: %+v", err)
+		return uuid.Nil, utils.Error(constants.ErrCreateTicket, http.StatusInternalServerError, err)
+	}
+
+	err = c.SeatRepository.UpdateSeatBookingStatus(tx, request.SeatID, true)
+	if err != nil {
+		c.Log.Warnf("Failed to update seat booking status: %+v", err)
+		return uuid.Nil, utils.Error(constants.ErrCreateTicket, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return uuid.Nil, utils.Error(constants.ErrCreateTicket, http.StatusInternalServerError, err)
+	}
+
+	return ticket.ID, nil
 }

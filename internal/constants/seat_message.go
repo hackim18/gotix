@@ -9,8 +9,10 @@ const (
 )
 
 const (
-	ErrGetSeats     = "Failed to get seats"
-	ErrNoSeatsFound = "No seats found"
-	ErrCreateSeats  = "Failed to create seats"
-	ErrDeleteSeats  = "Failed to delete seats"
+	ErrGetSeats         = "Failed to get seats"
+	ErrNoSeatsFound     = "No seats found"
+	ErrCreateSeats      = "Failed to create seats"
+	ErrDeleteSeats      = "Failed to delete seats"
+	ErrUpdateSeat       = "Failed to update seats"
+	ErrSeatNotAvailable = "Seat not available"
 )

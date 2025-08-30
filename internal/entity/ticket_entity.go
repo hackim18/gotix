@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type TicketStatus string
@@ -31,4 +32,11 @@ type Ticket struct {
 
 func (Ticket) TableName() string {
 	return "tickets"
+}
+
+func (m *Ticket) BeforeCreate(_ *gorm.DB) (err error) {
+	if m.ID == uuid.Nil {
+		m.ID = uuid.New()
+	}
+	return
 }

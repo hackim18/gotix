@@ -35,7 +35,7 @@ func Bootstrap(config *BootstrapConfig) {
 	movieUseCase := usecase.NewMovieUsecase(config.DB, config.Log, config.Validate, movieRepository)
 	scheduleUseCase := usecase.NewScheduleUsecase(config.DB, config.Log, config.Validate, movieUseCase, scheduleRepository)
 	seatUseCase := usecase.NewSeatUsecase(config.DB, config.Log, config.Validate, seatRepository, scheduleRepository)
-	ticketUseCase := usecase.NewTicketUsecase(config.DB, config.Log, config.Validate, ticketRepository)
+	ticketUseCase := usecase.NewTicketUsecase(config.DB, config.Log, config.Validate, ticketRepository, seatRepository)
 
 	userController := http.NewUserController(userUseCase, config.Log, config.Validate)
 	movieController := http.NewMovieController(movieUseCase, config.Log, config.Validate)

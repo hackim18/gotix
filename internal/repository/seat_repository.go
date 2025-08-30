@@ -3,6 +3,7 @@ package repository
 import (
 	"gotix/internal/entity"
 
+	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 	"gorm.io/gorm"
 )
@@ -53,4 +54,23 @@ func (r *SeatRepository) DeleteByScheduleID(tx *gorm.DB, scheduleID string) erro
 		return err
 	}
 	return nil
+}
+
+func (r *SeatRepository) UpdateSeatBookingStatus(tx *gorm.DB, seatID uuid.UUID, isBooked bool) error {
+	if err := tx.Model(&entity.Seat{}).Where("id = ?", seatID).Update("is_booked", isBooked).Error; err != nil {
+		r.Log.Warnf("Failed to update seat booking status: %+v", err)
+		return err
+	}
+	return nil
+}
+
+func (r *SeatRepository) CheckSeatExistsAndNotBooked(tx *gorm.DB, seatID uuid.UUID) (bool, error) {
+	var count int64
+	if err := tx.Model(&entity.Seat{}).
+		Where("id = ? AND is_booked = ?", seatID, false).
+		Count(&count).Error; err != nil {
+		r.Log.Warnf("Failed to check seat exists and not booked: %+v", err)
+		return false, err
+	}
+	return count > 0, nil
 }

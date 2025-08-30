@@ -24,3 +24,18 @@ type TicketResponse struct {
 	Seat       SeatResponse     `json:"seat"`
 	User       UserResponse     `json:"-"`
 }
+
+type CreateTicketRequest struct {
+	ScheduleID uuid.UUID `json:"schedule_id" validate:"required"`
+	SeatID     uuid.UUID `json:"seat_id" validate:"required"`
+}
+
+type Ticket struct {
+	ID         uuid.UUID `gorm:"type:uuid;default:uuid_generate_v4();primaryKey"`
+	UserID     uuid.UUID `gorm:"type:uuid;not null"`
+	ScheduleID uuid.UUID `gorm:"type:uuid;not null"`
+	SeatID     uuid.UUID `gorm:"type:uuid;not null"`
+	Status     string    `gorm:"type:varchar(20);not null"`
+	CreatedAt  time.Time `gorm:"autoCreateTime"`
+	UpdatedAt  time.Time `gorm:"autoUpdateTime"`
+}

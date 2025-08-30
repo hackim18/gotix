@@ -60,7 +60,7 @@ func (c *TicketController) GetAll(ctx *gin.Context) {
 		HasPrevious: page > 1,
 	}
 
-	res := utils.SuccessWithPaginationResponse(ctx, http.StatusOK, "Tickets fetched successfully", response, pagination)
+	res := utils.SuccessWithPaginationResponse(ctx, http.StatusOK, constants.TicketsFetched, response, pagination)
 	ctx.JSON(res.StatusCode, res)
 }
 
@@ -82,6 +82,34 @@ func (c *TicketController) GetByID(ctx *gin.Context) {
 		return
 	}
 
-	res := utils.SuccessResponse(ctx, http.StatusOK, "Ticket fetched successfully", ticket)
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.TicketFetched, ticket)
+	ctx.JSON(res.StatusCode, res)
+}
+
+func (c *TicketController) Create(ctx *gin.Context) {
+	request := new(model.CreateTicketRequest)
+	if err := ctx.ShouldBindJSON(request); err != nil {
+		c.Log.Warnf("Failed to bind request body: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.FailedDataFromBody, http.StatusBadRequest, err))
+		return
+	}
+
+	if err := c.Validate.Struct(request); err != nil {
+		c.Log.Warnf("Validation error: %+v", err)
+		message := utils.TranslateValidationError(c.Validate, err)
+		utils.HandleHTTPError(ctx, utils.Error(message, http.StatusBadRequest, err))
+		return
+	}
+
+	auth := middleware.GetUser(ctx)
+
+	ticketID, err := c.TicketUseCase.Create(ctx, auth.UserID, request)
+	if err != nil {
+		c.Log.Warnf("Failed to create ticket: %+v", err)
+		utils.HandleHTTPError(ctx, err)
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusCreated, constants.TicketCreated, gin.H{"ticket_id": ticketID})
 	ctx.JSON(res.StatusCode, res)
 }
