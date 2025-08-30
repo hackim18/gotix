@@ -133,7 +133,7 @@ func (c *ScheduleController) UpdateSchedule(ctx *gin.Context) {
 		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
 		return
 	}
-	
+
 	request := new(model.ScheduleRequest)
 	if err := ctx.ShouldBindJSON(request); err != nil {
 		c.Log.Warnf("Failed to bind request body: %+v", err)

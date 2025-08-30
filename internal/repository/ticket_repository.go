@@ -46,3 +46,20 @@ func (r *TicketRepository) FindAllByUserIDWithPagination(tx any, userID uuid.UUI
 
 	return tickets, total, nil
 }
+
+func (r *TicketRepository) FindByIDAndUserID(tx any, ticketID, userID uuid.UUID) (*entity.Ticket, error) {
+	var ticket entity.Ticket
+
+	if err := tx.(*gorm.DB).Model(&entity.Ticket{}).
+		Preload("Seat.Schedule.Movie").
+		Where("id = ? AND user_id = ?", ticketID, userID).
+		First(&ticket).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, nil
+		}
+		r.Log.Warnf("Failed to find ticket by id and user id: %+v", err)
+		return nil, err
+	}
+
+	return &ticket, nil
+}

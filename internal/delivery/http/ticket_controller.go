@@ -1,6 +1,7 @@
 package http
 
 import (
+	"gotix/internal/constants"
 	"gotix/internal/delivery/http/middleware"
 	"gotix/internal/model"
 	"gotix/internal/usecase"
@@ -60,5 +61,27 @@ func (c *TicketController) GetAll(ctx *gin.Context) {
 	}
 
 	res := utils.SuccessWithPaginationResponse(ctx, http.StatusOK, "Tickets fetched successfully", response, pagination)
+	ctx.JSON(res.StatusCode, res)
+}
+
+func (c *TicketController) GetByID(ctx *gin.Context) {
+	id := ctx.Param("id")
+	auth := middleware.GetUser(ctx)
+
+	uuidID, err := utils.ParseUUID(id)
+	if err != nil {
+		c.Log.Warnf("Invalid UUID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
+		return
+	}
+
+	ticket, err := c.TicketUseCase.GetByID(ctx, auth.UserID, uuidID)
+	if err != nil {
+		c.Log.Warnf("Failed to get ticket by ID: %+v", err)
+		utils.HandleHTTPError(ctx, err)
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, "Ticket fetched successfully", ticket)
 	ctx.JSON(res.StatusCode, res)
 }

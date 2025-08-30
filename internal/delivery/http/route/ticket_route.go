@@ -8,4 +8,5 @@ func (c *RouteConfig) RegisterTicketsRoutes(rg *gin.RouterGroup) {
 	ticket := rg.Group("/v1/tickets")
 
 	ticket.GET("/", c.AuthMiddleware, c.TicketController.GetAll)
+	ticket.GET("/:id", c.AuthMiddleware, c.TicketController.GetByID)
 }

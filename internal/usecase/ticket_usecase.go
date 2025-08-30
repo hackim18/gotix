@@ -44,3 +44,19 @@ func (c *TicketUseCase) GetAll(ctx *gin.Context, userID uuid.UUID, request *mode
 
 	return converter.TicketsToTicketResponses(tickets), total, nil
 }
+
+func (c *TicketUseCase) GetByID(ctx *gin.Context, userID, ticketID uuid.UUID) (*model.TicketResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	ticket, err := c.TicketRepository.FindByIDAndUserID(tx, ticketID, userID)
+	if err != nil {
+		c.Log.Warnf("Failed to get ticket by id: %+v", err)
+		return nil, err
+	}
+	if ticket == nil {
+		return nil, nil
+	}
+
+	return converter.TicketToTicketResponse(ticket), nil
+}
