@@ -40,12 +40,7 @@ func (c *MovieController) GetAll(ctx *gin.Context) {
 	response, total, err := c.MovieUseCase.GetAll(ctx, request)
 	if err != nil {
 		c.Log.Warnf("Failed to get movies: %+v", err)
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrGetMovies, http.StatusInternalServerError, err))
-		return
-	}
-	if response == nil {
-		c.Log.Info("No movies found")
-		utils.HandleHTTPError(ctx, utils.Error(constants.ErrNoMoviesFound, http.StatusNotFound, nil))
+		utils.HandleHTTPError(ctx, err)
 		return
 	}
 

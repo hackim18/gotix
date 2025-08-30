@@ -43,7 +43,7 @@ func (c *MovieUseCase) GetAll(ctx *gin.Context, request *model.GetAllMoviesReque
 		return nil, 0, utils.Error(constants.ErrGetMovies, http.StatusInternalServerError, err)
 	}
 	if len(movies) == 0 {
-		return nil, 0, nil
+		return nil, 0, utils.Error(constants.ErrNoMoviesFound, http.StatusNotFound, nil)
 	}
 
 	return converter.MoviesToMovieResponses(movies), total, nil
