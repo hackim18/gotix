@@ -205,3 +205,21 @@ func (c *PaymentUseCase) PaymentCallback(ctx *gin.Context, request *model.Paymen
 
 	return converter.PaymentToPaymentResponse(payment), nil
 }
+
+func (c *PaymentUseCase) GetSummaryReport(ctx *gin.Context) (*model.SummaryReportResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	totalPayments, totalAmount, err := c.PaymentRepository.GetSummaryReport(tx)
+	if err != nil {
+		c.Log.Warnf("Failed to get summary report: %+v", err)
+		return nil, utils.Error(constants.ErrGetSummaryReport, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return nil, utils.Error(constants.ErrCommitTransaction, http.StatusInternalServerError, err)
+	}
+
+	return converter.ToSummaryReportResponse(totalPayments, totalAmount), nil
+}

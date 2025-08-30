@@ -96,3 +96,19 @@ func (r *PaymentRepository) UpdatePaymentStatus(tx *gorm.DB, paymentID uuid.UUID
 
 	return nil
 }
+
+func (r *PaymentRepository) GetSummaryReport(tx *gorm.DB) (int, float64, error) {
+	var totalPayments int64
+	var totalRevenue float64
+
+	err := tx.Model(&entity.Payment{}).
+		Where("status = ?", entity.PaymentSuccess).
+		Count(&totalPayments).
+		Select("SUM(amount)").Row().Scan(&totalRevenue)
+	if err != nil {
+		r.Log.Warnf("Failed to get summary report: %+v", err)
+		return 0, 0, err
+	}
+
+	return int(totalPayments), totalRevenue, nil
+}

@@ -18,6 +18,7 @@ type RouteConfig struct {
 	ScheduleController *http.ScheduleController
 	SeatController     *http.SeatController
 	PaymentController  *http.PaymentController
+	ReportController   *http.ReportController
 	SwaggerController  *http.SwaggerController
 }
 
@@ -30,6 +31,7 @@ func (c *RouteConfig) Setup() {
 	c.RegisterSeatsRoutes(api)
 	c.RegisterTicketsRoutes(api)
 	c.RegisterPaymentsRoutes(api)
+	c.RegisterReportRoutes(api)
 	c.RegisterSwaggerRoutes(c.App)
 	c.RegisterCommonRoutes(c.App)
 }

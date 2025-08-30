@@ -44,3 +44,8 @@ type PaymentCallbackRequest struct {
 	TransactionStatus string `json:"transaction_status" validate:"required"`
 	FraudStatus       string `json:"fraud_status,omitempty"`
 }
+
+type SummaryReportResponse struct {
+	TotalTicketsSold int     `json:"total_tickets_sold"`
+	TotalRevenue     float64 `json:"total_revenue"`
+}

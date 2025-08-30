@@ -45,6 +45,7 @@ func Bootstrap(config *BootstrapConfig) {
 	seatController := http.NewSeatController(seatUseCase, config.Log, config.Validate)
 	ticketController := http.NewTicketController(ticketUseCase, config.Log, config.Validate)
 	paymentController := http.NewPaymentController(paymentUseCase, config.Log, config.Validate)
+	reportController := http.NewReportController(config.Log, config.Validate, paymentUseCase)
 
 	authMiddleware := middleware.NewAuth(userUseCase)
 	adminMiddleware := middleware.NewAdminMiddleware()
@@ -60,6 +61,7 @@ func Bootstrap(config *BootstrapConfig) {
 		TicketController:   ticketController,
 		SeatController:     seatController,
 		PaymentController:  paymentController,
+		ReportController:   reportController,
 	}
 	routeConfig.Setup()
 }

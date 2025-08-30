@@ -1,0 +1,9 @@
+package route
+
+import "github.com/gin-gonic/gin"
+
+func (c *RouteConfig) RegisterReportRoutes(rg *gin.RouterGroup) {
+	report := rg.Group("/v1/reports")
+
+	report.GET("/summary", c.AuthMiddleware, c.AdminMiddleware, c.ReportController.GetSummaryReport)
+}

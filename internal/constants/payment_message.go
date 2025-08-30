@@ -6,6 +6,7 @@ const (
 	TicketPaidSuccessfully   = "Ticket paid successfully"
 	PaymentFetched           = "Payment fetched successfully"
 	PaymentCallbackProcessed = "Payment callback processed successfully"
+	SuccessSummaryReport     = "Summary report fetched successfully"
 )
 
 const (
@@ -17,4 +18,5 @@ const (
 	ErrPaymentNotFound     = "Payment not found"
 	ErrUpdatePaymentStatus = "Failed to update payment status"
 	ErrUpdateTicketStatus  = "Failed to update ticket status"
+	ErrGetSummaryReport    = "Failed to get summary report"
 )
