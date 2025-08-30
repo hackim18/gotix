@@ -34,6 +34,19 @@ func (r *PaymentRepository) CreatePayment(tx *gorm.DB, ticketID uuid.UUID, amoun
 	return nil
 }
 
+func (r *PaymentRepository) FindAllByUserID(tx *gorm.DB, userID uuid.UUID) ([]entity.Payment, error) {
+	var payments []entity.Payment
+	err := tx.Joins("JOIN tickets ON payments.ticket_id = tickets.id").
+		Where("tickets.user_id = ?", userID).
+		Preload("Ticket.Seat.Schedule.Movie").
+		Find(&payments).Error
+	if err != nil {
+		r.Log.Warnf("Failed to find payments by user ID: %+v", err)
+		return nil, err
+	}
+	return payments, nil
+}
+
 func (r *PaymentRepository) ExistsPendingOrSuccessPayment(tx *gorm.DB, ticketID uuid.UUID, userID uuid.UUID) (bool, error) {
 	var count int64
 	err := tx.Model(&entity.Payment{}).
@@ -60,4 +73,26 @@ func (r *PaymentRepository) FindByIDAndUserID(tx *gorm.DB, paymentID uuid.UUID, 
 		return nil, err
 	}
 	return &payment, nil
+}
+
+func (r *PaymentRepository) UpdatePaymentStatus(tx *gorm.DB, paymentID uuid.UUID, status entity.PaymentStatus, transactionID string, PaymentType string) error {
+	updates := map[string]any{
+		"status": status,
+	}
+	if transactionID != "" {
+		updates["transaction_id"] = transactionID
+	}
+	if status == entity.PaymentSuccess {
+		updates["paid_at"] = gorm.Expr("NOW()")
+	}
+	if PaymentType != "" {
+		updates["payment_method"] = PaymentType
+	}
+
+	if err := tx.Model(&entity.Payment{}).Where("id = ?", paymentID).Updates(updates).Error; err != nil {
+		r.Log.Warnf("Failed to update payment status: %+v", err)
+		return err
+	}
+
+	return nil
 }

@@ -42,6 +42,21 @@ func NewPaymentUsecase(db *gorm.DB, viper *viper.Viper, log *logrus.Logger, vali
 	}
 }
 
+func (c *PaymentUseCase) GetAllPayments(ctx *gin.Context, userID uuid.UUID) ([]model.PaymentResponse, error) {
+	payments, err := c.PaymentRepository.FindAllByUserID(c.DB.WithContext(ctx), userID)
+	if err != nil {
+		c.Log.Warnf("Failed to get all payments: %+v", err)
+		return nil, utils.Error(constants.ErrGetAllPayments, http.StatusInternalServerError, err)
+	}
+
+	var response []model.PaymentResponse
+	for _, payment := range payments {
+		response = append(response, *converter.PaymentToPaymentResponse(&payment))
+	}
+
+	return response, nil
+}
+
 func (c *PaymentUseCase) PayTicket(ctx *gin.Context, auth *model.Auth, ticketID uuid.UUID) (*model.CreateTransactionResponse, error) {
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
@@ -53,6 +68,9 @@ func (c *PaymentUseCase) PayTicket(ctx *gin.Context, auth *model.Auth, ticketID 
 	}
 	if ticket == nil {
 		return nil, utils.Error(constants.ErrTicketNotFound, http.StatusNotFound, nil)
+	}
+	if ticket.Status == entity.TicketPaid {
+		return nil, utils.Error(constants.ErrTicketNotAvailableForPayment, http.StatusBadRequest, nil)
 	}
 
 	exists, err := c.PaymentRepository.ExistsPendingOrSuccessPayment(tx, ticketID, auth.UserID)
@@ -129,6 +147,61 @@ func (c *PaymentUseCase) GetPaymentByID(ctx *gin.Context, userID, paymentID uuid
 	if payment == nil {
 		return nil, utils.Error(constants.ErrPaymentNotFound, http.StatusNotFound, nil)
 	}
+
+	return converter.PaymentToPaymentResponse(payment), nil
+}
+
+func (c *PaymentUseCase) PaymentCallback(ctx *gin.Context, request *model.PaymentCallbackRequest) (*model.PaymentResponse, error) {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	payment := new(entity.Payment)
+	if err := c.PaymentRepository.FindById(tx, payment, request.OrderID); err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, utils.Error(constants.ErrPaymentNotFound, http.StatusNotFound, nil)
+		}
+		c.Log.Warnf("Failed to get payment by order ID: %+v", err)
+		return nil, utils.Error(constants.ErrGetPaymentByID, http.StatusInternalServerError, err)
+	}
+
+	if payment.Status == entity.PaymentSuccess {
+		return converter.PaymentToPaymentResponse(payment), nil
+	}
+
+	var newStatus entity.PaymentStatus
+	switch request.TransactionStatus {
+	case "capture", "settlement":
+		newStatus = entity.PaymentSuccess
+	case "deny", "cancel", "expire":
+		newStatus = entity.PaymentFailed
+	case "pending":
+		newStatus = entity.PaymentPending
+	default:
+		newStatus = entity.PaymentPending
+	}
+
+	err := c.PaymentRepository.UpdatePaymentStatus(tx, payment.ID, newStatus, request.TransactionID, request.PaymentType)
+	if err != nil {
+		c.Log.Warnf("Failed to update payment status: %+v", err)
+		return nil, utils.Error(constants.ErrUpdatePaymentStatus, http.StatusInternalServerError, err)
+	}
+
+	if newStatus == entity.PaymentSuccess {
+		err = c.TicketRepository.UpdateTicketStatus(tx, payment.TicketID, entity.TicketPaid)
+		if err != nil {
+			c.Log.Warnf("Failed to update ticket status: %+v", err)
+			return nil, utils.Error(constants.ErrUpdateTicketStatus, http.StatusInternalServerError, err)
+		}
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return nil, utils.Error(constants.ErrCommitTransaction, http.StatusInternalServerError, err)
+	}
+
+	payment.Status = newStatus
+	payment.TransactionID = &request.TransactionID
+	payment.PaymentMethod = &request.PaymentType
 
 	return converter.PaymentToPaymentResponse(payment), nil
 }

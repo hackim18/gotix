@@ -63,3 +63,13 @@ func (r *TicketRepository) FindByIDAndUserID(tx any, ticketID, userID uuid.UUID)
 
 	return &ticket, nil
 }
+
+func (r *TicketRepository) UpdateTicketStatus(tx any, ticketID uuid.UUID, status entity.TicketStatus) error {
+	if err := tx.(*gorm.DB).Model(&entity.Ticket{}).
+		Where("id = ?", ticketID).
+		Update("status", status).Error; err != nil {
+		r.Log.Warnf("Failed to update ticket status: %+v", err)
+		return err
+	}
+	return nil
+}

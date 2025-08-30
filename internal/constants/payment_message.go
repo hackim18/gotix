@@ -1,16 +1,20 @@
 package constants
 
 const (
-	TicketPaidPending      = "Ticket payment is pending confirmation"
-	TicketPaidSuccessfully = "Ticket paid successfully"
-	PaymentFetched         = "Payment fetched successfully"
+	TicketPaidPending        = "Ticket payment is pending confirmation"
+	PaymentsFetched          = "Payments fetched successfully"
+	TicketPaidSuccessfully   = "Ticket paid successfully"
+	PaymentFetched           = "Payment fetched successfully"
+	PaymentCallbackProcessed = "Payment callback processed successfully"
 )
 
 const (
-	ErrPayTicket         = "Failed to pay ticket"
-	ErrTicketAlreadyPaid = "Ticket is already paid"
-	ErrPaymentRequest    = "Failed to process payment request"
-	ErrConflicPayment    = "There is a pending or successful payment for this ticket"
-	ErrGetPaymentByID    = "Failed to get payment by ID"
-	ErrPaymentNotFound   = "Payment not found"
+	ErrPayTicket           = "Failed to pay ticket"
+	ErrTicketAlreadyPaid   = "Ticket is already paid"
+	ErrPaymentRequest      = "Failed to process payment request"
+	ErrConflicPayment      = "There is a pending or successful payment for this ticket"
+	ErrGetPaymentByID      = "Failed to get payment by ID"
+	ErrPaymentNotFound     = "Payment not found"
+	ErrUpdatePaymentStatus = "Failed to update payment status"
+	ErrUpdateTicketStatus  = "Failed to update ticket status"
 )
