@@ -9,8 +9,10 @@ import (
 type TicketStatus string
 
 const (
-	TicketBooked    TicketStatus = "booked"
-	TicketCancelled TicketStatus = "cancelled"
+	TicketReserved  TicketStatus = "reserved"  // user pesan, belum bayar
+	TicketPaid      TicketStatus = "paid"      // pembayaran sukses
+	TicketCancelled TicketStatus = "cancelled" // user batalin manual
+	TicketExpired   TicketStatus = "expired"   // tidak bayar sampai batas waktu
 )
 
 type Ticket struct {
@@ -18,7 +20,7 @@ type Ticket struct {
 	ScheduleID uuid.UUID    `gorm:"type:char(36);not null" json:"scheduleId"`
 	UserID     uuid.UUID    `gorm:"type:char(36);not null" json:"userId"`
 	SeatID     uuid.UUID    `gorm:"type:char(36);uniqueIndex;not null" json:"seatId"`
-	Status     TicketStatus `gorm:"type:ENUM('booked','cancelled');default:'booked';not null" json:"status"`
+	Status     TicketStatus `gorm:"type:ENUM('reserved','paid','cancelled','expired');not null" json:"status"`
 	CreatedAt  time.Time    `gorm:"autoCreateTime" json:"createdAt"`
 	UpdatedAt  time.Time    `gorm:"autoUpdateTime" json:"updatedAt"`
 
