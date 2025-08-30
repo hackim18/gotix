@@ -30,18 +30,21 @@ func Bootstrap(config *BootstrapConfig) {
 	scheduleRepository := repository.NewScheduleRepository(config.Log)
 	seatRepository := repository.NewSeatRepository(config.Log)
 	ticketRepository := repository.NewTicketRepository(config.Log)
+	paymentRepository := repository.NewPaymentRepository(config.Log)
 
 	userUseCase := usecase.NewUserUsecase(config.DB, config.Log, config.JWT, config.Validate, userRepository)
 	movieUseCase := usecase.NewMovieUsecase(config.DB, config.Log, config.Validate, movieRepository)
 	scheduleUseCase := usecase.NewScheduleUsecase(config.DB, config.Log, config.Validate, movieUseCase, scheduleRepository)
 	seatUseCase := usecase.NewSeatUsecase(config.DB, config.Log, config.Validate, seatRepository, scheduleRepository)
 	ticketUseCase := usecase.NewTicketUsecase(config.DB, config.Log, config.Validate, ticketRepository, seatRepository)
+	paymentUseCase := usecase.NewPaymentUsecase(config.DB, config.Viper, config.Log, config.Validate, paymentRepository, ticketRepository)
 
 	userController := http.NewUserController(userUseCase, config.Log, config.Validate)
 	movieController := http.NewMovieController(movieUseCase, config.Log, config.Validate)
 	scheduleController := http.NewScheduleController(scheduleUseCase, config.Log, config.Validate)
 	seatController := http.NewSeatController(seatUseCase, config.Log, config.Validate)
 	ticketController := http.NewTicketController(ticketUseCase, config.Log, config.Validate)
+	paymentController := http.NewPaymentController(paymentUseCase, config.Log, config.Validate)
 
 	authMiddleware := middleware.NewAuth(userUseCase)
 	adminMiddleware := middleware.NewAdminMiddleware()
@@ -56,6 +59,7 @@ func Bootstrap(config *BootstrapConfig) {
 		ScheduleController: scheduleController,
 		TicketController:   ticketController,
 		SeatController:     seatController,
+		PaymentController:  paymentController,
 	}
 	routeConfig.Setup()
 }
