@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 type PaymentStatus string
@@ -31,4 +32,11 @@ type Payment struct {
 
 func (Payment) TableName() string {
 	return "payments"
+}
+
+func (m *Payment) BeforeCreate(_ *gorm.DB) (err error) {
+	if m.ID == uuid.Nil {
+		m.ID = uuid.New()
+	}
+	return
 }

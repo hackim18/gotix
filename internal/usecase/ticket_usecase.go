@@ -106,3 +106,44 @@ func (c *TicketUseCase) Create(ctx *gin.Context, userID uuid.UUID, request *mode
 
 	return ticket.ID, nil
 }
+
+func (c *TicketUseCase) Cancel(ctx *gin.Context, userID, ticketID uuid.UUID) error {
+	tx := c.DB.WithContext(ctx).Begin()
+	defer tx.Rollback()
+
+	ticket, err := c.TicketRepository.FindByIDAndUserID(tx, ticketID, userID)
+	if err != nil {
+		c.Log.Warnf("Failed to get ticket by id: %+v", err)
+		return utils.Error(constants.ErrGetTicketByID, http.StatusInternalServerError, err)
+	}
+	if ticket == nil {
+		return utils.Error(constants.ErrTicketNotFound, http.StatusNotFound, nil)
+	}
+	if ticket.Status == entity.TicketCancelled {
+		return utils.Error(constants.ErrTicketAlreadyCancelled, http.StatusBadRequest, nil)
+	}
+	if ticket.Status == entity.TicketPaid {
+		return utils.Error(constants.ErrCannotCancelPaidTicket, http.StatusBadRequest, nil)
+	}
+
+	ticket.Status = entity.TicketCancelled
+
+	err = c.TicketRepository.Update(tx, ticket)
+	if err != nil {
+		c.Log.Warnf("Failed to update ticket status: %+v", err)
+		return utils.Error(constants.ErrCreateTicket, http.StatusInternalServerError, err)
+	}
+
+	err = c.SeatRepository.UpdateSeatBookingStatus(tx, ticket.SeatID, false)
+	if err != nil {
+		c.Log.Warnf("Failed to update seat booking status: %+v", err)
+		return utils.Error(constants.ErrCreateTicket, http.StatusInternalServerError, err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		c.Log.Warnf("Failed to commit transaction: %+v", err)
+		return utils.Error(constants.ErrCreateTicket, http.StatusInternalServerError, err)
+	}
+
+	return nil
+}

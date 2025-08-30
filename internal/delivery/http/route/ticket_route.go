@@ -10,4 +10,5 @@ func (c *RouteConfig) RegisterTicketsRoutes(rg *gin.RouterGroup) {
 	ticket.GET("/", c.AuthMiddleware, c.TicketController.GetAll)
 	ticket.GET("/:id", c.AuthMiddleware, c.TicketController.GetByID)
 	ticket.POST("/", c.AuthMiddleware, c.TicketController.Create)
+	ticket.PATCH("/:id/cancel", c.AuthMiddleware, c.TicketController.CancelTicket)
 }

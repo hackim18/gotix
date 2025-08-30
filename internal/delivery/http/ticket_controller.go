@@ -113,3 +113,25 @@ func (c *TicketController) Create(ctx *gin.Context) {
 	res := utils.SuccessResponse(ctx, http.StatusCreated, constants.TicketCreated, gin.H{"ticket_id": ticketID})
 	ctx.JSON(res.StatusCode, res)
 }
+
+func (c *TicketController) CancelTicket(ctx *gin.Context) {
+	id := ctx.Param("id")
+	auth := middleware.GetUser(ctx)
+
+	uuidID, err := utils.ParseUUID(id)
+	if err != nil {
+		c.Log.Warnf("Invalid UUID: %+v", err)
+		utils.HandleHTTPError(ctx, utils.Error(constants.ErrInvalidIDFormat, http.StatusBadRequest, err))
+		return
+	}
+
+	err = c.TicketUseCase.Cancel(ctx, auth.UserID, uuidID)
+	if err != nil {
+		c.Log.Warnf("Failed to cancel ticket: %+v", err)
+		utils.HandleHTTPError(ctx, err)
+		return
+	}
+
+	res := utils.SuccessResponse(ctx, http.StatusOK, constants.TicketCanceled, gin.H{"ticket_id": uuidID})
+	ctx.JSON(res.StatusCode, res)
+}
