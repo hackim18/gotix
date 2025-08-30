@@ -1,0 +1,72 @@
+[
+  {
+    "id": "1a2b3c4d-1111-2222-3333-444455556666",
+    "title": "Avengers: Endgame",
+    "description": "The Avengers assemble once more to undo the damage caused by Thanos.",
+    "durationMinutes": 181,
+    "rating": "PG-13"
+  },
+  {
+    "id": "2b3c4d5e-aaaa-bbbb-cccc-ddddeeeeffff",
+    "title": "Oppenheimer",
+    "description": "A dramatization of the life story of J. Robert Oppenheimer and the creation of the atomic bomb.",
+    "durationMinutes": 195,
+    "rating": "R"
+  },
+  {
+    "id": "3c4d5e6f-1234-5678-90ab-cdef12345678",
+    "title": "Inception",
+    "description": "A thief who enters the dreams of others must perform the ultimate inception.",
+    "durationMinutes": 148,
+    "rating": "PG-13"
+  },
+  {
+    "id": "4d5e6f70-9876-5432-10fe-dcba09876543",
+    "title": "The Dark Knight",
+    "description": "Batman faces his greatest psychological and physical tests when the Joker emerges.",
+    "durationMinutes": 152,
+    "rating": "PG-13"
+  },
+  {
+    "id": "5e6f7081-aaaa-1111-bbbb-222233334444",
+    "title": "Interstellar",
+    "description": "A team of explorers travel through a wormhole in search of a new home for humanity.",
+    "durationMinutes": 169,
+    "rating": "PG-13"
+  },
+  {
+    "id": "6f708192-dead-beef-cafe-baadf00d1111",
+    "title": "The Lion King",
+    "description": "A lion cub prince flees his kingdom after the murder of his father.",
+    "durationMinutes": 118,
+    "rating": "G"
+  },
+  {
+    "id": "7a819203-feed-2025-b00c-1234abcd5678",
+    "title": "Toy Story",
+    "description": "The story of a boy and his toys that come to life.",
+    "durationMinutes": 81,
+    "rating": "G"
+  },
+  {
+    "id": "8b920314-c0de-4567-89ab-cdef98765432",
+    "title": "Joker",
+    "description": "In Gotham, mentally troubled comedian Arthur Fleck is disregarded by society.",
+    "durationMinutes": 122,
+    "rating": "R"
+  },
+  {
+    "id": "9c031425-ff00-1122-3344-5566778899aa",
+    "title": "Frozen",
+    "description": "When the newly crowned Queen Elsa accidentally uses her power to turn things into ice, her sister Anna teams up with others to save the kingdom.",
+    "durationMinutes": 102,
+    "rating": "PG"
+  },
+  {
+    "id": "0d142536-ab12-cd34-ef56-7890abcdef12",
+    "title": "The Matrix",
+    "description": "A computer hacker learns about the true nature of his reality and his role in the war against its controllers.",
+    "durationMinutes": 136,
+    "rating": "R"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "id": "11111111-aaaa-4bbb-cccc-222222222222",
+    "scheduleId": "6f1d7c4c-1234-4e56-9876-abcdef123456",
+    "userId": "aaaa1111-bbbb-2222-cccc-333333333333",
+    "seatId": "11111111-aaaa-4bbb-cccc-222222222222",
+    "status": "reserved"
+  },
+  {
+    "id": "22222222-bbbb-4ccc-dddd-333333333333",
+    "scheduleId": "6f1d7c4c-1234-4e56-9876-abcdef123456",
+    "userId": "bbbb2222-cccc-3333-dddd-444444444444",
+    "seatId": "22222222-bbbb-4ccc-dddd-333333333333",
+    "status": "paid"
+  },
+  {
+    "id": "33333333-cccc-4ddd-eeee-444444444444",
+    "scheduleId": "7c2d8f6e-5678-4a12-bc34-abcdef987654",
+    "userId": "cccc3333-dddd-4444-eeee-555555555555",
+    "seatId": "66666666-ffff-4aaa-bbbb-777777777777",
+    "status": "paid"
+  },
+  {
+    "id": "44444444-dddd-4eee-ffff-555555555555",
+    "scheduleId": "7c2d8f6e-5678-4a12-bc34-abcdef987654",
+    "userId": "dddd4444-eeee-5555-ffff-666666666666",
+    "seatId": "77777777-aaaa-4bbb-cccc-888888888888",
+    "status": "reserved"
+  },
+  {
+    "id": "55555555-eeee-4fff-aaaa-666666666666",
+    "scheduleId": "7c2d8f6e-5678-4a12-bc34-abcdef987654",
+    "userId": "eeee5555-ffff-6666-aaaa-777777777777",
+    "seatId": "88888888-bbbb-4ccc-dddd-999999999999",
+    "status": "reserved"
+  }
+]
