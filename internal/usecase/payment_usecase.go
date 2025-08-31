@@ -82,10 +82,12 @@ func (c *PaymentUseCase) PayTicket(ctx *gin.Context, auth *model.Auth, ticketID 
 		return nil, utils.Error(constants.ErrConflicPayment, http.StatusConflict, nil)
 	}
 
+	orderID := uuid.New()
+
 	amount := ticket.Seat.Schedule.Price
 	reqBody := map[string]any{
 		"transaction_details": map[string]any{
-			"order_id":     ticketID,
+			"order_id":     orderID,
 			"gross_amount": amount,
 		},
 		"customer_details": map[string]any{
@@ -117,7 +119,7 @@ func (c *PaymentUseCase) PayTicket(ctx *gin.Context, auth *model.Auth, ticketID 
 		return nil, utils.Error(constants.ErrPaymentRequest, http.StatusInternalServerError, err)
 	}
 
-	err = c.PaymentRepository.CreatePayment(tx, ticketID, amount, midtransResp.RedirectURL)
+	err = c.PaymentRepository.CreatePayment(tx, ticketID, amount, midtransResp.RedirectURL, orderID)
 	if err != nil {
 		c.Log.Warnf("Failed to pay ticket: %+v", err)
 		return nil, utils.Error(constants.ErrPayTicket, http.StatusInternalServerError, err)

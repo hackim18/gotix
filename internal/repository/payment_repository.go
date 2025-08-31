@@ -19,8 +19,9 @@ func NewPaymentRepository(log *logrus.Logger) *PaymentRepository {
 	}
 }
 
-func (r *PaymentRepository) CreatePayment(tx *gorm.DB, ticketID uuid.UUID, amount float64, paymentUrl string) error {
+func (r *PaymentRepository) CreatePayment(tx *gorm.DB, ticketID uuid.UUID, amount float64, paymentUrl string, orderID uuid.UUID) error {
 	payment := entity.Payment{
+		ID:         orderID,
 		TicketID:   ticketID,
 		Amount:     amount,
 		PaymentURL: paymentUrl,
