@@ -1,185 +1,156 @@
-# 🎬 Gotix – Ticketing Bioskop API
+# 🎬 GoTix – Cinema Ticket Booking API
 
 [![CI](https://github.com/hackim18/gotix/actions/workflows/ci.yml/badge.svg)](https://github.com/hackim18/gotix/actions/workflows/ci.yml)
 
-Sistem Ticketing Bioskop berbasis REST API menggunakan Golang dengan arsitektur Clean Architecture. Mendukung manajemen film, jadwal tayang, kursi, pemesanan tiket, pembayaran, dan laporan penjualan.
-
-Repo: [https://github.com/hackim18/gotix](https://github.com/hackim18/gotix)
+A REST API for booking cinema tickets, written in Go with Clean Architecture: movies, showtimes, seats, ticket
+booking, Midtrans payments, and sales reports.
 
 ## 🚀 Features
 
-- **Authentication (JWT)**
-  - Register, Login
-- **Movies (Admin Only)**
-  - CRUD daftar film
-- **Schedules (Admin Only)**
-  - CRUD jadwal tayang
-- **Seats**
-  - Generate kursi per jadwal
-  - Pilih kursi saat pesan tiket
-- **Tickets**
-  - Reserve, Pay, Cancel, Expire
-- **Payments**
-  - Integrasi dengan Payment Gateway (Midtrans/Xendit)
-- **Reports (Admin Only)**
-  - Summary (total tiket & revenue)
-  - Per movie
-  - Per schedule
+- **Users (JWT):** register, log in, refresh token, profile, change password
+- **Movies and schedules:** public listing; create, update, and delete for admins
+- **Seats:** an admin generates the seat map for a schedule (rows × columns, e.g. A01–B03)
+- **Tickets:** reserve a seat, list and view my tickets, cancel a reserved ticket (the seat becomes free again)
+- **Payments:** Midtrans Snap; payment notifications are accepted only with a valid `signature_key`
+- **Reports (admin):** summary (tickets sold, revenue), per movie, per schedule
+- **Safety:** a seat is claimed with one conditional `UPDATE`, so concurrent bookings of the same seat produce exactly
+  one ticket
 
 ## 📂 Project Structure
 
 ```
-└── 📁gotix
-    ├── 📁cmd                       <!-- Entry point aplikasi -->
-    │   └── 📁web                   <!-- Main program untuk menjalankan service HTTP (web server) -->
-    ├── 📁docs                      <!-- Dokumentasi proyek (misalnya Swagger, panduan API, dll) -->
-    ├── 📁internal                  <!-- Core business logic (Clean Architecture) -->
-    ├── 📁command               <!-- Perintah/handler (misal untuk CLI atau use case tertentu) -->
-    ├── 📁config                <!-- Konfigurasi aplikasi (env, database, redis, dll) -->
-    ├── 📁constants             <!-- Kumpulan konstanta global (status, enum, error code, dsb) -->
-    ├── 📁delivery              <!-- Layer delivery (interface ke dunia luar) -->
-    │   └── 📁http              <!-- Delivery layer untuk HTTP -->
-    │       ├── 📁middleware    <!-- Middleware (auth, logging, CORS, dll) -->
-    │       └── 📁route         <!-- Definisi routing API (mapping endpoint ke handler) -->
-    ├── 📁entity                <!-- Definisi entity/domain model (struktur tabel DB, core business object) -->
-    ├── 📁migrations            <!-- File migrasi database -->
-    │   └── 📁json              <!-- Data dummy (seed) untuk inisialisasi -->
-    ├── 📁model                 <!-- Model untuk request/response DTO -->
-    │   └── 📁converter         <!-- Konversi entity → model response, dan sebaliknya -->
-    ├── 📁repository            <!-- Akses data ke DB (CRUD logic) -->
-    ├── 📁usecase               <!-- Business logic (application service / interactor) -->
-    └── 📁utils                 <!-- Helper/utility (formatter, validator, error handler, dsb) -->
+gotix
+├── cmd/web              entry point: HTTP server and command-line flags
+├── docs                 Swagger (OpenAPI) document
+└── internal
+    ├── command          migrate / seed / drop commands
+    ├── config           env, database, Gin, logger, validator
+    ├── constants        messages and error codes
+    ├── delivery/http    controllers, middleware (auth, admin, logging, rate limit), routes
+    ├── entity           database models
+    ├── migrations       schema migration and seed data (json)
+    ├── model            request/response DTOs and converters
+    ├── repository       database access
+    ├── usecase          business logic
+    └── utils            JWT, responses, validation helpers
 ```
 
 ## 🗄️ Database Schema
 
-- **users** → data pengguna (admin & user)
-- **movies** → daftar film
-- **schedules** → jadwal tayang per film
-- **seats** → kursi per jadwal
-- **tickets** → tiket user (status: reserved, paid, cancelled, expired)
-- **payments** → transaksi pembayaran tiket
+- **users:** customers and admins
+- **movies:** films
+- **schedules:** showtimes per movie, with studio, price, and capacity
+- **seats:** seats per schedule
+- **tickets:** a user's booking for one seat (status: reserved, paid, cancelled)
+- **payments:** Midtrans transactions for a ticket (pending, success, failed)
 
 ## ⚡ API Endpoints
 
-### 1. Auth
+Base path `/api/v1`. 🔒 needs `Authorization: Bearer <access_token>`; 👑 needs the Admin role.
+Swagger UI: `/docs/`.
 
-- `POST /api/v1/auth/register`
-- `POST /api/v1/auth/login`
+### Users
 
-### 2. Movies (Admin)
+- `POST /users/register`
+- `POST /users/login`
+- `POST /users/refresh-token`
+- `GET /users/profile` 🔒
+- `PATCH /users/password` 🔒
 
-- `GET    /api/v1/movies`
-- `POST   /api/v1/movies`
-- `PUT    /api/v1/movies/:id`
-- `DELETE /api/v1/movies/:id`
+### Movies
 
-### 3. Schedules (Admin)
+- `GET /movies/`
+- `GET /movies/:id`
+- `POST /movies/` 🔒👑
+- `PUT /movies/:id` 🔒👑
+- `DELETE /movies/:id` 🔒👑
 
-- `GET    /api/v1/schedules`
-- `POST   /api/v1/schedules`
-- `PUT    /api/v1/schedules/:id`
-- `DELETE /api/v1/schedules/:id`
+### Schedules
 
-### 4. Seats
+- `GET /schedules/`
+- `GET /schedules/:id`
+- `POST /schedules/` 🔒👑
+- `PUT /schedules/:id` 🔒👑
+- `DELETE /schedules/:id` 🔒👑
 
-- `POST   /api/v1/schedules/:id/seats/generate`
-- `GET    /api/v1/schedules/:id/seats`
+### Seats
 
-### 5. Tickets
+- `GET /schedules/:id/seats`
+- `POST /schedules/:id/seats` 🔒👑 (body: `rows`, `columns`)
+- `DELETE /schedules/:id/seats` 🔒👑
+- `DELETE /seats/:id` 🔒👑
 
-- `POST   /api/v1/tickets` # Reserve tiket
-- `GET    /api/v1/tickets` # List tiket user
-- `GET    /api/v1/tickets/:id` # Detail tiket
-- `PATCH  /api/v1/tickets/:id/cancel` # Cancel tiket
+### Tickets
 
-### 6. Reports (Admin)
+- `POST /tickets/` 🔒 reserve a seat (body: `schedule_id`, `seat_id`)
+- `GET /tickets/` 🔒 my tickets
+- `GET /tickets/:id` 🔒
+- `PATCH /tickets/:id/cancel` 🔒 (not allowed while a payment is pending or after it is paid)
 
-- `GET    /api/v1/reports/summary`
-- `GET    /api/v1/reports/movie/:id`
-- `GET    /api/v1/reports/schedule/:id`
+### Payments
+
+- `POST /tickets/:id/pay` 🔒 creates a Midtrans Snap transaction and returns the payment URL
+- `GET /payments` 🔒
+- `GET /payments/:id` 🔒
+- `POST /payments/callback` Midtrans notification (see below)
+
+### Reports
+
+- `GET /reports/summary` 🔒👑
+- `GET /reports/movie/:id` 🔒👑
+- `GET /reports/schedule/:id` 🔒👑
+
+## 🔐 Payment Callback
+
+`POST /api/v1/payments/callback` processes a Midtrans notification only if its `signature_key` matches: SHA-512 of
+`order_id + status_code + gross_amount + MIDTRANS_SERVER_KEY`, compared in constant time. Notifications without a valid
+signature are rejected (`403`), and all callbacks are refused (`500`) while `MIDTRANS_SERVER_KEY` is empty.
+A settlement marks the ticket paid only while it is still reserved.
 
 ## 🛠️ Setup & Run
 
-1. **Clone repo**
-   `bash
+```bash
 git clone https://github.com/hackim18/gotix.git
 cd gotix
-`
+cp .env.example .env   # fill in the database, JWT secret, and Midtrans sandbox key
+```
 
-2. **Sesuaikan .env**
+The flags can be used alone or combined:
 
-   Atur konfigurasi database & service di `.env`.
+```bash
+go run ./cmd/web --migrate --seed --run              # first run
+go run ./cmd/web --run                               # afterwards
+go run ./cmd/web --drop-table --migrate --seed --run # full reset
+```
 
-3. **Jalankan dengan argumen**
-
-   Program ini mendukung beberapa argumen yang bisa dijalankan sendiri-sendiri atau digabung:
-
-   - Drop Table
-     ```bash
-     go run main.go --drop-table
-     ```
-   - Migrate Database
-     ```bash
-     go run main.go --migrate
-     ```
-   - Seed Database
-     ```bash
-     go run main.go --seed
-     ```
-   - Run API
-     ```bash
-     go run main.go --run
-     ```
-
-4. **Kombinasi Argumen**
-
-   Argumen bisa digabung sekaligus, misalnya:
-
-   - Migrate + Run
-     ```bash
-     go run main.go --migrate --run
-     ```
-   - Migrate + Seed + Run
-     ```bash
-     go run main.go --migrate --seed --run
-     ```
-   - Drop + Migrate + Seed + Run
-     ```bash
-     go run main.go --drop-table --migrate --seed --run
-     ```
-
-5. **Akses API**
-   - [https://gotix.hackimdev.com](https://gotix.hackimdev.com)
+The seed data includes sample users (one admin), movies, schedules, and seats. With Docker, `docker compose up -d --build`
+starts the API only; point `.env` at your MySQL server.
 
 ## 🧪 Testing
 
-Unit test JWT berjalan tanpa database:
+JWT unit tests need no database:
 
 ```bash
 go test ./...
 ```
 
-Integration test membutuhkan MySQL. Yang diuji: register & login, generate kursi, pemesanan tiket, **10 user memesan
-kursi yang sama secara bersamaan** → hanya 1 tiket, pembatalan (kursi bisa dipesan lagi), pembayaran Midtrans dengan
-server tiruan, callback settlement/expire, dan **penolakan callback dengan `signature_key` yang salah**:
+Integration tests need MySQL. They cover registration and login, seat generation, booking, **10 users booking the same
+seat at once** (exactly one ticket), cancellation and rebooking, Midtrans payments against a fake server,
+settlement/expire callbacks, and **rejection of callbacks with a wrong `signature_key`**:
 
 ```bash
 docker run -d --name gotix-test-mysql -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=gotix_test -p 53306:3306 mysql:8.4
 GOTIX_TEST_DATABASE_DSN="root:root@tcp(localhost:53306)/gotix_test?charset=utf8mb4&parseTime=True&loc=Local" go test -race ./...
 ```
 
-Tanpa `GOTIX_TEST_DATABASE_DSN`, integration test dilewati (skip). Di GitHub Actions semua test dijalankan dengan
-service MySQL (lihat `.github/workflows/ci.yml`).
-
-## 🔐 Callback Pembayaran
-
-`POST /api/v1/payments/callback` hanya memproses notifikasi Midtrans yang `signature_key`-nya cocok:
-SHA-512 dari `order_id + status_code + gross_amount + MIDTRANS_SERVER_KEY`. Notifikasi tanpa signature yang valid
-ditolak (`403`), dan callback ditolak (`500`) bila `MIDTRANS_SERVER_KEY` belum diisi.
+Without `GOTIX_TEST_DATABASE_DSN` the integration tests are skipped. GitHub Actions runs all of them against a MySQL
+service (`.github/workflows/ci.yml`).
 
 ## 📊 Tech Stack
 
-- Golang (Gin, GORM, gRPC)
+- Go (Gin, GORM)
 - MySQL
-- Docker, VPS
+- Midtrans Snap
+- JWT
+- Swagger (OpenAPI)
+- Docker, GitHub Actions
