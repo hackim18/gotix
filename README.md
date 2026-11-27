@@ -1,5 +1,7 @@
 # 🎬 Gotix – Ticketing Bioskop API
 
+[![CI](https://github.com/hackim18/gotix/actions/workflows/ci.yml/badge.svg)](https://github.com/hackim18/gotix/actions/workflows/ci.yml)
+
 Sistem Ticketing Bioskop berbasis REST API menggunakan Golang dengan arsitektur Clean Architecture. Mendukung manajemen film, jadwal tayang, kursi, pemesanan tiket, pembayaran, dan laporan penjualan.
 
 Repo: [https://github.com/hackim18/gotix](https://github.com/hackim18/gotix)
@@ -149,6 +151,26 @@ cd gotix
 
 5. **Akses API**
    - [https://gotix.hackimdev.com](https://gotix.hackimdev.com)
+
+## 🧪 Testing
+
+Unit test JWT berjalan tanpa database:
+
+```bash
+go test ./...
+```
+
+Integration test (register & login, generate kursi, pemesanan tiket, **10 user memesan kursi yang sama secara
+bersamaan** → hanya 1 tiket, pembatalan, pembayaran Midtrans dengan server tiruan, dan callback settlement/expire)
+membutuhkan MySQL:
+
+```bash
+docker run -d --name gotix-test-mysql -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=gotix_test -p 53306:3306 mysql:8.4
+GOTIX_TEST_DATABASE_DSN="root:root@tcp(localhost:53306)/gotix_test?charset=utf8mb4&parseTime=True&loc=Local" go test -race ./...
+```
+
+Tanpa `GOTIX_TEST_DATABASE_DSN`, integration test dilewati (skip). Di GitHub Actions semua test dijalankan dengan
+service MySQL (lihat `.github/workflows/ci.yml`).
 
 ## 📊 Tech Stack
 
