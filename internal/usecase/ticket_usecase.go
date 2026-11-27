@@ -18,20 +18,22 @@ import (
 )
 
 type TicketUseCase struct {
-	DB               *gorm.DB
-	Log              *logrus.Logger
-	Validate         *validator.Validate
-	TicketRepository *repository.TicketRepository
-	SeatRepository   *repository.SeatRepository
+	DB                *gorm.DB
+	Log               *logrus.Logger
+	Validate          *validator.Validate
+	TicketRepository  *repository.TicketRepository
+	SeatRepository    *repository.SeatRepository
+	PaymentRepository *repository.PaymentRepository
 }
 
-func NewTicketUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Validate, ticketRepository *repository.TicketRepository, seatRepository *repository.SeatRepository) *TicketUseCase {
+func NewTicketUsecase(db *gorm.DB, log *logrus.Logger, validate *validator.Validate, ticketRepository *repository.TicketRepository, seatRepository *repository.SeatRepository, paymentRepository *repository.PaymentRepository) *TicketUseCase {
 	return &TicketUseCase{
-		DB:               db,
-		Log:              log,
-		Validate:         validate,
-		TicketRepository: ticketRepository,
-		SeatRepository:   seatRepository,
+		DB:                db,
+		Log:               log,
+		Validate:          validate,
+		TicketRepository:  ticketRepository,
+		SeatRepository:    seatRepository,
+		PaymentRepository: paymentRepository,
 	}
 }
 
@@ -71,12 +73,12 @@ func (c *TicketUseCase) Create(ctx *gin.Context, userID uuid.UUID, request *mode
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 
-	exists, err := c.SeatRepository.CheckSeatExistsAndNotBooked(tx, request.SeatID)
+	claimed, err := c.SeatRepository.ClaimSeat(tx, request.SeatID, request.ScheduleID)
 	if err != nil {
-		c.Log.Warnf("Failed to check seat exists and not booked: %+v", err)
+		c.Log.Warnf("Failed to claim seat: %+v", err)
 		return uuid.Nil, utils.Error(constants.ErrCreateTicket, http.StatusInternalServerError, err)
 	}
-	if !exists {
+	if !claimed {
 		return uuid.Nil, utils.Error(constants.ErrSeatNotAvailable, http.StatusNotFound, nil)
 	}
 
@@ -90,12 +92,6 @@ func (c *TicketUseCase) Create(ctx *gin.Context, userID uuid.UUID, request *mode
 	err = c.TicketRepository.Create(tx, ticket)
 	if err != nil {
 		c.Log.Warnf("Failed to create ticket: %+v", err)
-		return uuid.Nil, utils.Error(constants.ErrCreateTicket, http.StatusInternalServerError, err)
-	}
-
-	err = c.SeatRepository.UpdateSeatBookingStatus(tx, request.SeatID, true)
-	if err != nil {
-		c.Log.Warnf("Failed to update seat booking status: %+v", err)
 		return uuid.Nil, utils.Error(constants.ErrCreateTicket, http.StatusInternalServerError, err)
 	}
 
@@ -124,6 +120,16 @@ func (c *TicketUseCase) Cancel(ctx *gin.Context, userID, ticketID uuid.UUID) err
 	}
 	if ticket.Status == entity.TicketPaid {
 		return utils.Error(constants.ErrCannotCancelPaidTicket, http.StatusBadRequest, nil)
+	}
+
+	// A pending payment may still settle; cancelling now would free the seat of a ticket that is about to be paid.
+	pending, err := c.PaymentRepository.ExistsPendingPayment(tx, ticket.ID)
+	if err != nil {
+		c.Log.Warnf("Failed to check pending payment: %+v", err)
+		return utils.Error(constants.ErrGetTicketByID, http.StatusInternalServerError, err)
+	}
+	if pending {
+		return utils.Error(constants.ErrCannotCancelPendingPayment, http.StatusBadRequest, nil)
 	}
 
 	ticket.Status = entity.TicketCancelled

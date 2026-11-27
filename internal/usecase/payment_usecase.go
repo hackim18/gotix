@@ -2,7 +2,10 @@ package usecase
 
 import (
 	"bytes"
+	"crypto/sha512"
+	"crypto/subtle"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"gotix/internal/constants"
 	"gotix/internal/entity"
@@ -69,7 +72,8 @@ func (c *PaymentUseCase) PayTicket(ctx *gin.Context, auth *model.Auth, ticketID 
 	if ticket == nil {
 		return nil, utils.Error(constants.ErrTicketNotFound, http.StatusNotFound, nil)
 	}
-	if ticket.Status == entity.TicketPaid {
+	// Only a reserved ticket can be paid: not a paid one, and not a cancelled or expired one whose seat is free again.
+	if ticket.Status != entity.TicketReserved {
 		return nil, utils.Error(constants.ErrTicketNotAvailableForPayment, http.StatusBadRequest, nil)
 	}
 
@@ -153,7 +157,26 @@ func (c *PaymentUseCase) GetPaymentByID(ctx *gin.Context, userID, paymentID uuid
 	return converter.PaymentToPaymentResponse(payment), nil
 }
 
+// MidtransSignature is the signature_key Midtrans sends with every notification:
+// SHA-512 of order_id + status_code + gross_amount + server key, hex encoded.
+func MidtransSignature(orderID, statusCode, grossAmount, serverKey string) string {
+	sum := sha512.Sum512([]byte(orderID + statusCode + grossAmount + serverKey))
+	return hex.EncodeToString(sum[:])
+}
+
 func (c *PaymentUseCase) PaymentCallback(ctx *gin.Context, request *model.PaymentCallbackRequest) (*model.PaymentResponse, error) {
+	// Anyone can reach the callback URL, so trust the notification only if it is signed with our server key.
+	serverKey := c.Viper.GetString("MIDTRANS_SERVER_KEY")
+	if serverKey == "" {
+		c.Log.Warn("MIDTRANS_SERVER_KEY is not set; rejecting payment callback")
+		return nil, utils.Error(constants.ErrPaymentCallbackUnverified, http.StatusInternalServerError, nil)
+	}
+	expected := MidtransSignature(request.OrderID, request.StatusCode, request.GrossAmount, serverKey)
+	if subtle.ConstantTimeCompare([]byte(expected), []byte(request.SignatureKey)) != 1 {
+		c.Log.Warnf("Rejected payment callback with an invalid signature for order %s", request.OrderID)
+		return nil, utils.Error(constants.ErrInvalidPaymentSignature, http.StatusForbidden, nil)
+	}
+
 	tx := c.DB.WithContext(ctx).Begin()
 	defer tx.Rollback()
 
@@ -189,10 +212,14 @@ func (c *PaymentUseCase) PaymentCallback(ctx *gin.Context, request *model.Paymen
 	}
 
 	if newStatus == entity.PaymentSuccess {
-		err = c.TicketRepository.UpdateTicketStatus(tx, payment.TicketID, entity.TicketPaid)
+		paid, err := c.TicketRepository.UpdateTicketStatusFrom(tx, payment.TicketID, entity.TicketReserved, entity.TicketPaid)
 		if err != nil {
 			c.Log.Warnf("Failed to update ticket status: %+v", err)
 			return nil, utils.Error(constants.ErrUpdateTicketStatus, http.StatusInternalServerError, err)
+		}
+		if !paid {
+			// The money arrived but the ticket is no longer reserved: keep the payment for a refund, never mark it paid.
+			c.Log.Warnf("Payment %s settled for ticket %s that is no longer reserved; needs a refund", payment.ID, payment.TicketID)
 		}
 	}
 

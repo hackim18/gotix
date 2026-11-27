@@ -2,7 +2,9 @@ package usecase_test
 
 import (
 	"context"
+	"crypto/sha512"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
@@ -120,13 +122,15 @@ func newSeatUseCase(db *gorm.DB) *usecase.SeatUseCase {
 
 func newTicketUseCase(db *gorm.DB) *usecase.TicketUseCase {
 	log := quietLogger()
-	return usecase.NewTicketUsecase(db, log, validator.New(), repository.NewTicketRepository(log), repository.NewSeatRepository(log))
+	return usecase.NewTicketUsecase(db, log, validator.New(), repository.NewTicketRepository(log), repository.NewSeatRepository(log), repository.NewPaymentRepository(log))
 }
+
+const midtransServerKey = "SB-test-server-key"
 
 func newPaymentUseCase(db *gorm.DB, midtransURL string) *usecase.PaymentUseCase {
 	log := quietLogger()
 	v := viper.New()
-	v.Set("MIDTRANS_SERVER_KEY", "SB-test-server-key")
+	v.Set("MIDTRANS_SERVER_KEY", midtransServerKey)
 	v.Set("MIDTRANS_API_URL", midtransURL)
 	return usecase.NewPaymentUsecase(db, v, log, validator.New(), repository.NewPaymentRepository(log), repository.NewTicketRepository(log))
 }
@@ -166,6 +170,29 @@ func ticketStatus(t *testing.T, db *gorm.DB, ticketID uuid.UUID) entity.TicketSt
 		t.Fatalf("load ticket: %v", err)
 	}
 	return ticket.Status
+}
+
+// signedCallback builds a Midtrans notification signed with the test server key, as Midtrans would send it.
+func signedCallback(orderID, statusCode, transactionStatus, transactionID, paymentType string) *model.PaymentCallbackRequest {
+	const gross = "45000.00"
+	return &model.PaymentCallbackRequest{
+		OrderID: orderID, TransactionID: transactionID, StatusCode: statusCode, GrossAmount: gross,
+		PaymentType: paymentType, TransactionTime: "2025-08-30 10:00:00", TransactionStatus: transactionStatus,
+		SignatureKey: usecase.MidtransSignature(orderID, statusCode, gross, midtransServerKey),
+	}
+}
+
+// payTicket starts a Midtrans payment for the ticket and returns the stored pending payment.
+func payTicket(t *testing.T, db *gorm.DB, uc *usecase.PaymentUseCase, user *entity.User, ticketID uuid.UUID) entity.Payment {
+	t.Helper()
+	if _, err := uc.PayTicket(newCtx(), &model.Auth{UserID: user.ID, Email: user.Email, Role: entity.RoleUser}, ticketID); err != nil {
+		t.Fatalf("PayTicket returned error: %v", err)
+	}
+	var payment entity.Payment
+	if err := db.First(&payment, "ticket_id = ?", ticketID).Error; err != nil {
+		t.Fatalf("load payment: %v", err)
+	}
+	return payment
 }
 
 // fakeMidtrans stands in for the Midtrans Snap API and records the last request it received.
@@ -280,7 +307,7 @@ func TestTicket_BookingReservesSeat(t *testing.T) {
 	assertHTTPError(t, err, http.StatusNotFound, constants.ErrSeatNotAvailable)
 }
 
-// Many users racing for the same seat: exactly one ticket may exist afterwards.
+// Many users racing for the same seat: exactly one wins, the rest are told the seat is taken.
 func TestTicket_ConcurrentBookingsOfOneSeat(t *testing.T) {
 	db := setupDB(t)
 	schedule := createSchedule(t, db, 50_000)
@@ -293,10 +320,11 @@ func TestTicket_ConcurrentBookingsOfOneSeat(t *testing.T) {
 	}
 
 	var (
-		wg        sync.WaitGroup
-		mu        sync.Mutex
-		succeeded int
-		otherErrs []error
+		wg          sync.WaitGroup
+		mu          sync.Mutex
+		succeeded   int
+		unavailable int
+		otherErrs   []error
 	)
 	for _, userID := range userIDs {
 		wg.Add(1)
@@ -309,8 +337,8 @@ func TestTicket_ConcurrentBookingsOfOneSeat(t *testing.T) {
 			switch {
 			case err == nil:
 				succeeded++
-			case errors.As(err, &httpErr):
-				// Losers fail either at the availability check or on the unique seat index.
+			case errors.As(err, &httpErr) && httpErr.Message() == constants.ErrSeatNotAvailable:
+				unavailable++
 			default:
 				otherErrs = append(otherErrs, err)
 			}
@@ -319,10 +347,10 @@ func TestTicket_ConcurrentBookingsOfOneSeat(t *testing.T) {
 	wg.Wait()
 
 	if len(otherErrs) > 0 {
-		t.Fatalf("unexpected non-HTTP errors: %v", otherErrs)
+		t.Fatalf("unexpected errors: %v", otherErrs)
 	}
-	if succeeded != 1 {
-		t.Errorf("%d bookings succeeded, want exactly 1", succeeded)
+	if succeeded != 1 || unavailable != users-1 {
+		t.Errorf("succeeded=%d unavailable=%d, want 1 and %d", succeeded, unavailable, users-1)
 	}
 	var tickets int64
 	db.Model(&entity.Ticket{}).Where("seat_id = ?", seat.ID).Count(&tickets)
@@ -408,16 +436,9 @@ func TestPayment_CallbackSettlementMarksTicketPaid(t *testing.T) {
 	ticketID := bookSeat(t, db, user.ID, schedule.ID, seat.ID)
 	uc := newPaymentUseCase(db, midtrans.URL)
 	auth := &model.Auth{UserID: user.ID, Email: user.Email, Role: entity.RoleUser}
-	if _, err := uc.PayTicket(newCtx(), auth, ticketID); err != nil {
-		t.Fatalf("PayTicket returned error: %v", err)
-	}
-	var payment entity.Payment
-	db.First(&payment, "ticket_id = ?", ticketID)
+	payment := payTicket(t, db, uc, user, ticketID)
 
-	callback := &model.PaymentCallbackRequest{
-		OrderID: payment.ID.String(), TransactionID: "trx-1", StatusCode: "200", GrossAmount: "45000.00",
-		PaymentType: "qris", TransactionTime: "2025-08-30 10:00:00", TransactionStatus: "settlement",
-	}
+	callback := signedCallback(payment.ID.String(), "200", "settlement", "trx-1", "qris")
 	res, err := uc.PaymentCallback(newCtx(), callback)
 	if err != nil {
 		t.Fatalf("PaymentCallback returned error: %v", err)
@@ -463,16 +484,9 @@ func TestPayment_CallbackFailureKeepsTicketReserved(t *testing.T) {
 	seat := generateSeats(t, db, schedule.ID, 1, 1)[0]
 	ticketID := bookSeat(t, db, user.ID, schedule.ID, seat.ID)
 	uc := newPaymentUseCase(db, midtrans.URL)
-	if _, err := uc.PayTicket(newCtx(), &model.Auth{UserID: user.ID, Email: user.Email}, ticketID); err != nil {
-		t.Fatalf("PayTicket returned error: %v", err)
-	}
-	var payment entity.Payment
-	db.First(&payment, "ticket_id = ?", ticketID)
+	payment := payTicket(t, db, uc, user, ticketID)
 
-	res, err := uc.PaymentCallback(newCtx(), &model.PaymentCallbackRequest{
-		OrderID: payment.ID.String(), TransactionID: "trx-2", StatusCode: "407", GrossAmount: "45000.00",
-		PaymentType: "bank_transfer", TransactionTime: "2025-08-30 10:00:00", TransactionStatus: "expire",
-	})
+	res, err := uc.PaymentCallback(newCtx(), signedCallback(payment.ID.String(), "407", "expire", "trx-2", "bank_transfer"))
 	if err != nil {
 		t.Fatalf("PaymentCallback returned error: %v", err)
 	}
@@ -483,6 +497,165 @@ func TestPayment_CallbackFailureKeepsTicketReserved(t *testing.T) {
 		t.Errorf("ticket status = %s, want reserved", got)
 	}
 
-	_, err = uc.PaymentCallback(newCtx(), &model.PaymentCallbackRequest{OrderID: uuid.NewString(), TransactionStatus: "settlement"})
+	_, err = uc.PaymentCallback(newCtx(), signedCallback(uuid.NewString(), "200", "settlement", "trx-3", "qris"))
 	assertHTTPError(t, err, http.StatusNotFound, constants.ErrPaymentNotFound)
+}
+
+// --- regressions for bugs found while writing these tests ---
+
+// A cancelled ticket stays in the history, and its seat can be booked by someone else.
+func TestTicket_CancelledSeatCanBeBookedAgain(t *testing.T) {
+	db := setupDB(t)
+	schedule := createSchedule(t, db, 50_000)
+	seat := generateSeats(t, db, schedule.ID, 1, 1)[0]
+	first := createUser(t, db)
+	firstTicket := bookSeat(t, db, first.ID, schedule.ID, seat.ID)
+	if err := newTicketUseCase(db).Cancel(newCtx(), first.ID, firstTicket); err != nil {
+		t.Fatalf("Cancel returned error: %v", err)
+	}
+
+	secondTicket := bookSeat(t, db, createUser(t, db).ID, schedule.ID, seat.ID)
+	if got := ticketStatus(t, db, secondTicket); got != entity.TicketReserved {
+		t.Errorf("new ticket status = %s, want reserved", got)
+	}
+	if got := ticketStatus(t, db, firstTicket); got != entity.TicketCancelled {
+		t.Errorf("old ticket status = %s, want cancelled", got)
+	}
+	if !seatIsBooked(t, db, seat.ID) {
+		t.Error("seat should be booked again")
+	}
+}
+
+func TestTicket_SeatMustBelongToSchedule(t *testing.T) {
+	db := setupDB(t)
+	scheduleA := createSchedule(t, db, 50_000)
+	scheduleB := createSchedule(t, db, 10_000)
+	seatOfA := generateSeats(t, db, scheduleA.ID, 1, 1)[0]
+
+	_, err := newTicketUseCase(db).Create(newCtx(), createUser(t, db).ID, &model.CreateTicketRequest{ScheduleID: scheduleB.ID, SeatID: seatOfA.ID})
+	assertHTTPError(t, err, http.StatusNotFound, constants.ErrSeatNotAvailable)
+	if seatIsBooked(t, db, seatOfA.ID) {
+		t.Error("seat must stay free when the schedule does not match")
+	}
+}
+
+func TestTicket_CannotCancelWhilePaymentPending(t *testing.T) {
+	db := setupDB(t)
+	midtrans := newFakeMidtrans(t)
+	user := createUser(t, db)
+	schedule := createSchedule(t, db, 45_000)
+	seat := generateSeats(t, db, schedule.ID, 1, 1)[0]
+	ticketID := bookSeat(t, db, user.ID, schedule.ID, seat.ID)
+	payTicket(t, db, newPaymentUseCase(db, midtrans.URL), user, ticketID)
+
+	err := newTicketUseCase(db).Cancel(newCtx(), user.ID, ticketID)
+	assertHTTPError(t, err, http.StatusBadRequest, constants.ErrCannotCancelPendingPayment)
+	if !seatIsBooked(t, db, seat.ID) {
+		t.Error("seat must stay booked while the payment is pending")
+	}
+}
+
+func TestPayment_CancelledTicketCannotBePaid(t *testing.T) {
+	db := setupDB(t)
+	midtrans := newFakeMidtrans(t)
+	user := createUser(t, db)
+	schedule := createSchedule(t, db, 45_000)
+	seat := generateSeats(t, db, schedule.ID, 1, 1)[0]
+	ticketID := bookSeat(t, db, user.ID, schedule.ID, seat.ID)
+	if err := newTicketUseCase(db).Cancel(newCtx(), user.ID, ticketID); err != nil {
+		t.Fatalf("Cancel returned error: %v", err)
+	}
+
+	_, err := newPaymentUseCase(db, midtrans.URL).PayTicket(newCtx(), &model.Auth{UserID: user.ID, Email: user.Email}, ticketID)
+	assertHTTPError(t, err, http.StatusBadRequest, constants.ErrTicketNotAvailableForPayment)
+	var payments int64
+	db.Model(&entity.Payment{}).Where("ticket_id = ?", ticketID).Count(&payments)
+	if payments != 0 {
+		t.Errorf("%d payments created for a cancelled ticket, want 0", payments)
+	}
+}
+
+// Defense in depth: even if a payment settles for a ticket that is no longer reserved, the ticket is not marked paid.
+func TestPayment_SettlementDoesNotRevivePaidStatusOfCancelledTicket(t *testing.T) {
+	db := setupDB(t)
+	midtrans := newFakeMidtrans(t)
+	user := createUser(t, db)
+	schedule := createSchedule(t, db, 45_000)
+	seat := generateSeats(t, db, schedule.ID, 1, 1)[0]
+	ticketID := bookSeat(t, db, user.ID, schedule.ID, seat.ID)
+	uc := newPaymentUseCase(db, midtrans.URL)
+	payment := payTicket(t, db, uc, user, ticketID)
+	db.Model(&entity.Ticket{}).Where("id = ?", ticketID).Update("status", entity.TicketExpired)
+
+	res, err := uc.PaymentCallback(newCtx(), signedCallback(payment.ID.String(), "200", "settlement", "trx-4", "qris"))
+	if err != nil {
+		t.Fatalf("PaymentCallback returned error: %v", err)
+	}
+	if res.Status != entity.PaymentSuccess {
+		t.Errorf("payment status = %s, want success (kept for a refund)", res.Status)
+	}
+	if got := ticketStatus(t, db, ticketID); got != entity.TicketExpired {
+		t.Errorf("ticket status = %s, want expired", got)
+	}
+}
+
+func TestPayment_CallbackRejectsInvalidSignature(t *testing.T) {
+	db := setupDB(t)
+	midtrans := newFakeMidtrans(t)
+	user := createUser(t, db)
+	schedule := createSchedule(t, db, 45_000)
+	seat := generateSeats(t, db, schedule.ID, 1, 1)[0]
+	ticketID := bookSeat(t, db, user.ID, schedule.ID, seat.ID)
+	uc := newPaymentUseCase(db, midtrans.URL)
+	payment := payTicket(t, db, uc, user, ticketID)
+
+	forged := signedCallback(payment.ID.String(), "200", "settlement", "trx-5", "qris")
+	forged.SignatureKey = usecase.MidtransSignature(payment.ID.String(), "200", "45000.00", "a-guessed-key")
+	_, err := uc.PaymentCallback(newCtx(), forged)
+	assertHTTPError(t, err, http.StatusForbidden, constants.ErrInvalidPaymentSignature)
+
+	tampered := signedCallback(payment.ID.String(), "200", "settlement", "trx-5", "qris")
+	tampered.GrossAmount = "1.00" // signature was made for 45000.00
+	_, err = uc.PaymentCallback(newCtx(), tampered)
+	assertHTTPError(t, err, http.StatusForbidden, constants.ErrInvalidPaymentSignature)
+
+	if got := ticketStatus(t, db, ticketID); got != entity.TicketReserved {
+		t.Errorf("ticket status = %s, want reserved", got)
+	}
+	db.First(&payment, "id = ?", payment.ID)
+	if payment.Status != entity.PaymentPending {
+		t.Errorf("payment status = %s, want pending", payment.Status)
+	}
+}
+
+func TestPayment_CallbackRejectedWithoutServerKey(t *testing.T) {
+	db := setupDB(t)
+	log := quietLogger()
+	uc := usecase.NewPaymentUsecase(db, viper.New(), log, validator.New(), repository.NewPaymentRepository(log), repository.NewTicketRepository(log))
+
+	// With an empty key anyone could compute a "valid" signature, so the callback must be refused.
+	cb := signedCallback(uuid.NewString(), "200", "settlement", "trx-6", "qris")
+	cb.SignatureKey = usecase.MidtransSignature(cb.OrderID, cb.StatusCode, cb.GrossAmount, "")
+	_, err := uc.PaymentCallback(newCtx(), cb)
+	assertHTTPError(t, err, http.StatusInternalServerError, constants.ErrPaymentCallbackUnverified)
+}
+
+func TestPayment_SummaryWithoutPaymentsIsZero(t *testing.T) {
+	db := setupDB(t)
+	report, err := newPaymentUseCase(db, "http://unused").GetSummaryReport(newCtx())
+	if err != nil {
+		t.Fatalf("GetSummaryReport returned error: %v", err)
+	}
+	if report.TotalTicketsSold != 0 || report.TotalRevenue != 0 {
+		t.Errorf("summary = %+v, want zeros", report)
+	}
+}
+
+// Midtrans documents signature_key as SHA-512(order_id + status_code + gross_amount + server key).
+func TestMidtransSignature_MatchesDocumentedFormula(t *testing.T) {
+	got := usecase.MidtransSignature("order-1", "200", "45000.00", "key")
+	sum := sha512.Sum512([]byte("order-1" + "200" + "45000.00" + "key"))
+	if got != hex.EncodeToString(sum[:]) || len(got) != 128 {
+		t.Errorf("unexpected signature %q", got)
+	}
 }

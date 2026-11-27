@@ -20,7 +20,7 @@ type Ticket struct {
 	ID         uuid.UUID    `gorm:"type:char(36);primaryKey" json:"id"`
 	ScheduleID uuid.UUID    `gorm:"type:char(36);not null" json:"scheduleId"`
 	UserID     uuid.UUID    `gorm:"type:char(36);not null" json:"userId"`
-	SeatID     uuid.UUID    `gorm:"type:char(36);uniqueIndex;not null" json:"seatId"`
+	SeatID     uuid.UUID    `gorm:"type:char(36);index:idx_tickets_seat;not null" json:"seatId"`
 	Status     TicketStatus `gorm:"type:ENUM('reserved','paid','cancelled','expired');not null" json:"status"`
 	CreatedAt  time.Time    `gorm:"autoCreateTime" json:"createdAt"`
 	UpdatedAt  time.Time    `gorm:"autoUpdateTime" json:"updatedAt"`

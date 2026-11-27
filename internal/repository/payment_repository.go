@@ -61,6 +61,18 @@ func (r *PaymentRepository) ExistsPendingOrSuccessPayment(tx *gorm.DB, ticketID 
 	return count > 0, nil
 }
 
+func (r *PaymentRepository) ExistsPendingPayment(tx *gorm.DB, ticketID uuid.UUID) (bool, error) {
+	var count int64
+	err := tx.Model(&entity.Payment{}).
+		Where("ticket_id = ? AND status = ?", ticketID, entity.PaymentPending).
+		Count(&count).Error
+	if err != nil {
+		r.Log.Warnf("Failed to check pending payment: %+v", err)
+		return false, err
+	}
+	return count > 0, nil
+}
+
 func (r *PaymentRepository) FindByIDAndUserID(tx *gorm.DB, paymentID uuid.UUID, userID uuid.UUID) (*entity.Payment, error) {
 	var payment entity.Payment
 	err := tx.Joins("JOIN tickets ON payments.ticket_id = tickets.id").
@@ -103,9 +115,9 @@ func (r *PaymentRepository) GetSummaryReport(tx *gorm.DB) (int, float64, error) 
 	var totalRevenue float64
 
 	err := tx.Model(&entity.Payment{}).
+		Select("COUNT(*), COALESCE(SUM(amount), 0)").
 		Where("status = ?", entity.PaymentSuccess).
-		Count(&totalPayments).
-		Select("SUM(amount)").Row().Scan(&totalRevenue)
+		Row().Scan(&totalPayments, &totalRevenue)
 	if err != nil {
 		r.Log.Warnf("Failed to get summary report: %+v", err)
 		return 0, 0, err

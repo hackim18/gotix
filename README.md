@@ -160,9 +160,9 @@ Unit test JWT berjalan tanpa database:
 go test ./...
 ```
 
-Integration test (register & login, generate kursi, pemesanan tiket, **10 user memesan kursi yang sama secara
-bersamaan** → hanya 1 tiket, pembatalan, pembayaran Midtrans dengan server tiruan, dan callback settlement/expire)
-membutuhkan MySQL:
+Integration test membutuhkan MySQL. Yang diuji: register & login, generate kursi, pemesanan tiket, **10 user memesan
+kursi yang sama secara bersamaan** → hanya 1 tiket, pembatalan (kursi bisa dipesan lagi), pembayaran Midtrans dengan
+server tiruan, callback settlement/expire, dan **penolakan callback dengan `signature_key` yang salah**:
 
 ```bash
 docker run -d --name gotix-test-mysql -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=gotix_test -p 53306:3306 mysql:8.4
@@ -171,6 +171,12 @@ GOTIX_TEST_DATABASE_DSN="root:root@tcp(localhost:53306)/gotix_test?charset=utf8m
 
 Tanpa `GOTIX_TEST_DATABASE_DSN`, integration test dilewati (skip). Di GitHub Actions semua test dijalankan dengan
 service MySQL (lihat `.github/workflows/ci.yml`).
+
+## 🔐 Callback Pembayaran
+
+`POST /api/v1/payments/callback` hanya memproses notifikasi Midtrans yang `signature_key`-nya cocok:
+SHA-512 dari `order_id + status_code + gross_amount + MIDTRANS_SERVER_KEY`. Notifikasi tanpa signature yang valid
+ditolak (`403`), dan callback ditolak (`500`) bila `MIDTRANS_SERVER_KEY` belum diisi.
 
 ## 📊 Tech Stack
 

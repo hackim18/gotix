@@ -19,4 +19,7 @@ const (
 	ErrUpdatePaymentStatus = "Failed to update payment status"
 	ErrUpdateTicketStatus  = "Failed to update ticket status"
 	ErrGetSummaryReport    = "Failed to get summary report"
+
+	ErrInvalidPaymentSignature   = "Invalid payment notification signature"
+	ErrPaymentCallbackUnverified = "Payment callback cannot be verified"
 )

@@ -64,13 +64,15 @@ func (r *SeatRepository) UpdateSeatBookingStatus(tx *gorm.DB, seatID uuid.UUID, 
 	return nil
 }
 
-func (r *SeatRepository) CheckSeatExistsAndNotBooked(tx *gorm.DB, seatID uuid.UUID) (bool, error) {
-	var count int64
-	if err := tx.Model(&entity.Seat{}).
-		Where("id = ? AND is_booked = ?", seatID, false).
-		Count(&count).Error; err != nil {
-		r.Log.Warnf("Failed to check seat exists and not booked: %+v", err)
-		return false, err
+// ClaimSeat marks a free seat of the given schedule as booked in a single UPDATE and reports whether it did.
+// The row lock taken by the UPDATE serializes concurrent bookings: only one request can flip is_booked from false.
+func (r *SeatRepository) ClaimSeat(tx *gorm.DB, seatID, scheduleID uuid.UUID) (bool, error) {
+	result := tx.Model(&entity.Seat{}).
+		Where("id = ? AND schedule_id = ? AND is_booked = ?", seatID, scheduleID, false).
+		Update("is_booked", true)
+	if result.Error != nil {
+		r.Log.Warnf("Failed to claim seat: %+v", result.Error)
+		return false, result.Error
 	}
-	return count > 0, nil
+	return result.RowsAffected == 1, nil
 }

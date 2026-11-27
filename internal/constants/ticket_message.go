@@ -16,5 +16,6 @@ const (
 	ErrTicketNotFound               = "Ticket not found"
 	ErrTicketAlreadyCancelled       = "Ticket is already cancelled"
 	ErrCannotCancelPaidTicket       = "Cannot cancel a paid ticket"
+	ErrCannotCancelPendingPayment   = "Cannot cancel a ticket with a pending payment"
 	ErrTicketNotAvailableForPayment = "Ticket is already paid or not available for payment"
 )

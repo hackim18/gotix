@@ -43,6 +43,7 @@ type PaymentCallbackRequest struct {
 	TransactionTime   string `json:"transaction_time" validate:"required"`
 	TransactionStatus string `json:"transaction_status" validate:"required"`
 	FraudStatus       string `json:"fraud_status,omitempty"`
+	SignatureKey      string `json:"signature_key" validate:"required"`
 }
 
 type SummaryReportResponse struct {

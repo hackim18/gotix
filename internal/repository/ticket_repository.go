@@ -64,6 +64,18 @@ func (r *TicketRepository) FindByIDAndUserID(tx any, ticketID, userID uuid.UUID)
 	return &ticket, nil
 }
 
+// UpdateTicketStatusFrom changes the status only while the ticket still has the expected one and reports whether it did.
+func (r *TicketRepository) UpdateTicketStatusFrom(tx *gorm.DB, ticketID uuid.UUID, from, to entity.TicketStatus) (bool, error) {
+	result := tx.Model(&entity.Ticket{}).
+		Where("id = ? AND status = ?", ticketID, from).
+		Update("status", to)
+	if result.Error != nil {
+		r.Log.Warnf("Failed to update ticket status: %+v", result.Error)
+		return false, result.Error
+	}
+	return result.RowsAffected == 1, nil
+}
+
 func (r *TicketRepository) UpdateTicketStatus(tx any, ticketID uuid.UUID, status entity.TicketStatus) error {
 	if err := tx.(*gorm.DB).Model(&entity.Ticket{}).
 		Where("id = ?", ticketID).
