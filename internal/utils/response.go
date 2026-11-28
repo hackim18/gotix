@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"gotix/internal/model"
+	"github.com/hackim18/gotix/internal/model"
 
 	"github.com/gin-gonic/gin"
 )

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"gotix/internal/entity"
+	"github.com/hackim18/gotix/internal/entity"
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"

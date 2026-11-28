@@ -1,8 +1,8 @@
 package converter
 
 import (
-	"gotix/internal/entity"
-	"gotix/internal/model"
+	"github.com/hackim18/gotix/internal/entity"
+	"github.com/hackim18/gotix/internal/model"
 )
 
 func PaymentToPaymentResponse(p *entity.Payment) *model.PaymentResponse {

@@ -1,7 +1,7 @@
 package migrations
 
 import (
-	"gotix/internal/entity"
+	"github.com/hackim18/gotix/internal/entity"
 
 	"gorm.io/gorm"
 )

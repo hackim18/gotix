@@ -1,7 +1,7 @@
 package model
 
 import (
-	"gotix/internal/entity"
+	"github.com/hackim18/gotix/internal/entity"
 	"time"
 
 	"github.com/google/uuid"

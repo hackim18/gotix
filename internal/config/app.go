@@ -1,12 +1,12 @@
 package config
 
 import (
-	"gotix/internal/delivery/http"
-	"gotix/internal/delivery/http/middleware"
-	"gotix/internal/delivery/http/route"
-	"gotix/internal/repository"
-	"gotix/internal/usecase"
-	"gotix/internal/utils"
+	"github.com/hackim18/gotix/internal/delivery/http"
+	"github.com/hackim18/gotix/internal/delivery/http/middleware"
+	"github.com/hackim18/gotix/internal/delivery/http/route"
+	"github.com/hackim18/gotix/internal/repository"
+	"github.com/hackim18/gotix/internal/usecase"
+	"github.com/hackim18/gotix/internal/utils"
 
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"

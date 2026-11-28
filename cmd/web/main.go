@@ -2,9 +2,9 @@ package main
 
 import (
 	"fmt"
-	"gotix/internal/command"
-	"gotix/internal/config"
-	"gotix/internal/utils"
+	"github.com/hackim18/gotix/internal/command"
+	"github.com/hackim18/gotix/internal/config"
+	"github.com/hackim18/gotix/internal/utils"
 )
 
 func main() {

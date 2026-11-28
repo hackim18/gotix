@@ -3,7 +3,7 @@ package utils
 import (
 	"errors"
 	"fmt"
-	"gotix/internal/entity"
+	"github.com/hackim18/gotix/internal/entity"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"

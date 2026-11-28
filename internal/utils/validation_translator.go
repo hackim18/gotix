@@ -2,7 +2,7 @@ package utils
 
 import (
 	"errors"
-	"gotix/internal/constants"
+	"github.com/hackim18/gotix/internal/constants"
 	"strings"
 
 	"github.com/go-playground/locales/en"

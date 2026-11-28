@@ -2,7 +2,7 @@ package command
 
 import (
 	"fmt"
-	"gotix/internal/migrations"
+	"github.com/hackim18/gotix/internal/migrations"
 	"os"
 	"strings"
 

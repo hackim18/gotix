@@ -1,7 +1,7 @@
 package http
 
 import (
-	"gotix/internal/utils"
+	"github.com/hackim18/gotix/internal/utils"
 	"net/http"
 
 	"github.com/gin-gonic/gin"

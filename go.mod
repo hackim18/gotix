@@ -1,4 +1,4 @@
-module gotix
+module github.com/hackim18/gotix
 
 go 1.24.2
 

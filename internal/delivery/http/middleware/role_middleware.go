@@ -1,10 +1,10 @@
 package middleware
 
 import (
-	"gotix/internal/constants"
-	"gotix/internal/entity"
-	"gotix/internal/model"
-	"gotix/internal/utils"
+	"github.com/hackim18/gotix/internal/constants"
+	"github.com/hackim18/gotix/internal/entity"
+	"github.com/hackim18/gotix/internal/model"
+	"github.com/hackim18/gotix/internal/utils"
 	"net/http"
 
 	"github.com/gin-gonic/gin"

@@ -1,7 +1,7 @@
 package config
 
 import (
-	"gotix/internal/delivery/http/middleware"
+	"github.com/hackim18/gotix/internal/delivery/http/middleware"
 
 	"github.com/gin-gonic/gin"
 	"github.com/sirupsen/logrus"

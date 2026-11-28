@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"gotix/internal/entity"
+	"github.com/hackim18/gotix/internal/entity"
 
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"

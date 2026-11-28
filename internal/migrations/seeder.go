@@ -2,7 +2,7 @@ package migrations
 
 import (
 	"encoding/json"
-	"gotix/internal/entity"
+	"github.com/hackim18/gotix/internal/entity"
 	"os"
 
 	"github.com/sirupsen/logrus"

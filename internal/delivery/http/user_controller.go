@@ -1,11 +1,11 @@
 package http
 
 import (
-	"gotix/internal/constants"
-	"gotix/internal/delivery/http/middleware"
-	"gotix/internal/model"
-	"gotix/internal/usecase"
-	"gotix/internal/utils"
+	"github.com/hackim18/gotix/internal/constants"
+	"github.com/hackim18/gotix/internal/delivery/http/middleware"
+	"github.com/hackim18/gotix/internal/model"
+	"github.com/hackim18/gotix/internal/usecase"
+	"github.com/hackim18/gotix/internal/utils"
 	"net/http"
 
 	"github.com/gin-gonic/gin"

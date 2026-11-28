@@ -1,7 +1,7 @@
 package route
 
 import (
-	"gotix/internal/delivery/http"
+	"github.com/hackim18/gotix/internal/delivery/http"
 
 	"github.com/gin-gonic/gin"
 	"github.com/spf13/viper"
